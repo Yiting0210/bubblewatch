@@ -151,3 +151,17 @@ Findings from real runs: duplicate verified events in the model input (fixed: de
 | 63 | Analytics unchanged (live) | 7 saved responses vs baseline | 7/7 identical |
 | 64 | Live E2E | Playwright `research` + `ai-credits` | 4 passed |
 | 65 | No owner charges | `npx deepspace app usage --json` | integration spend unchanged at US$0.0869; credits 491.27 → 491.25 (≈US$0.0002, not integration spend — platform usage) |
+
+## Update: review #7–#12, #14 (PR #11, merged 28bbc4c, deployed 2026-11-29)
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 66 | Suite / typecheck / build on merged master | `npx vitest run`; `tsc`; `npm run build` | 76 passed (incl. snapshot ×3, evidence integrity ×3, overlap rule); build no longer downloads data |
+| 67 | Snapshot guard | appended 1 byte to `data/SP500.csv` | snapshot test fails ("differs from snapshot.json"); restored → passes |
+| 68 | Deploy with data check | `npx deepspace deploy` | `serving: confirmed` (worker start check passed) |
+| 69 | Analytics vs baseline (live) | 7 saved responses, `similarity` excluded | 7/7 identical |
+| 70 | Similarity change (live) | same responses + S&P 2022 target | only S&P 500 2022 lost 2020-02-19 ("Candidate window (500 sessions) overlaps the target episode"); all remaining scores unchanged |
+| 71 | UI (live) | in-app browser | new "full episode" / "selected window" titles; "Low discrimination: only 37 sessions are compared (scores 87.7–97.3)"; no console errors |
+| 72 | Live E2E | Playwright `research` + `ai-credits` | 4 passed |
+
+Deferred: #13 (`home.tsx` state refactor) — issue opened.
