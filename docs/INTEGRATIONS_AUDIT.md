@@ -51,3 +51,7 @@ Config change (all three): add to `src/integrations.ts`
 - AI output must not invent figures: pass only computed JSON, and render the brief with a "generated from the numbers above" label.
 - Finnhub quote redistribution terms through DeepSpace are not documented here; label it as a live proxy quote and keep it out of calculations.
 - Before shipping: one approved paid test call per endpoint (`npx deepspace integrations invoke …`) to confirm shapes and real cost.
+
+## Tracking
+- Integrations work: https://github.com/Yiting0210/bubblewatch/issues/1
+- Repo visibility decision: https://github.com/Yiting0210/bubblewatch/issues/2
