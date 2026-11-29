@@ -13,8 +13,19 @@ It is a research tool, not a trading platform: no forecasts, no advice.
 
 **Repository notes**
 - The source of record and deploy pipeline is the DeepSpace cloud repo. This GitHub repository is a review copy of the same history.
-- Vision, spec and task documents: [`docs/`](docs/). Test evidence: [`VERIFICATION.md`](VERIFICATION.md). Submission summary: [`SUBMISSION.md`](SUBMISSION.md).
 - No price data is committed. `npm run fetch-data` downloads dated FRED snapshots (see *Data sources and licensing* below).
+
+## Documents
+
+| File | What it is |
+|---|---|
+| [`README.md`](README.md) | This page: what the app does, how to run it, methods, data and limits |
+| [`SUBMISSION.md`](SUBMISSION.md) | Assessment submission summary |
+| [`VERIFICATION.md`](VERIFICATION.md) | Every test, check and deploy with its exact command and result |
+| [`CLAUDE.md`](CLAUDE.md) | Engineering rules for the AI coding agent that built this app |
+| [`docs/requirements/`](docs/requirements/) | The original brief: [`PROPOSAL.md`](docs/requirements/PROPOSAL.md) (vision), [`SPEC.md`](docs/requirements/SPEC.md) (requirements), [`TASKS.md`](docs/requirements/TASKS.md) (checklist with evidence) |
+| [`docs/ANALYTICS_PLAN.md`](docs/ANALYTICS_PLAN.md) | Plan for the next analytics features (in progress, issue #4) |
+| [`docs/history/`](docs/history/) | Completed work, kept as a record: [`REVIEW-2026-11-29.md`](docs/history/REVIEW-2026-11-29.md) (security and code-quality review; all findings fixed or deferred) and [`INTEGRATIONS_AUDIT.md`](docs/history/INTEGRATIONS_AUDIT.md) (research before adding the AI integrations) |
 
 ## Quick start
 
@@ -62,7 +73,7 @@ All research numbers are computed on the worker; the browser only renders the JS
 - **AI research report (third-party integrations through the DeepSpace proxy):** `coinbase/crypto-price` (current BTC spot, only without a cutoff), `exa/search` (dated sources, window ends at the cutoff), `anthropic/chat-completion` (structured report, citations validated against retrieved sources). All three are `billing: 'user'`: the signed-in caller pays with their own DeepSpace credits, and the action refuses to run if any is not user-billed. Server action `aiResearchReport` (`src/actions/index.ts`), 5 reports per user per day, 10-minute cache. Runs only on an explicit click.
 - Not used (intentionally): realtime collaboration, messaging, payments.
 
-## Methodology (see ../SPEC.md §4)
+## Methodology (see [SPEC §4](docs/requirements/SPEC.md))
 
 - **Episodes:** running peak of daily closes (latest of equal highs). Confirmed at the first close ≤ 80% of the peak; the peak is day 0. The peak is frozen until the first close ≥ peak (recovery), then scanning restarts. Low = lowest close (first tie). Open episodes have no recovery and their low is not a final bottom. If no episode is open, the latest running peak is offered as an *unconfirmed pullback*.
 - **Severity (custom):** <10 normal, 10–20 correction, 20–30 bear, 30–50 severe, 50–70 crisis, ≥70 extreme. Current loss and peak-to-low loss are reported separately; MDD is running-peak max drawdown over peak..end.
