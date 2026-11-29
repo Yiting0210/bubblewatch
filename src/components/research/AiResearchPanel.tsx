@@ -103,7 +103,8 @@ export function AiResearchPanel({ params }: { params: AnalysisParams | null }) {
         <p className="text-xs text-muted-foreground">
           Summarizes the computed metrics above with dated web evidence (Exa, published on or before the analysis end date) and, only without a historical
           cutoff, the current Bitcoin price (Coinbase). <span className="text-caution">Each report uses your own DeepSpace credits</span> (a few cents at most);
-          max 5 per day. Nothing runs until you click Generate.
+          max 5 per day. Attempts that fail before any paid call succeeds (for example, not enough credits) do not count; reports served from cache
+          are free. Nothing runs until you click Generate.
         </p>
 
         {!isSignedIn ? (
