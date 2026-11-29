@@ -64,7 +64,7 @@ export function ComparePicker({
         <p className="mb-1 px-1 text-[11px] text-muted-foreground">
           {selected.length}/{max} selected · newest first
         </p>
-        <ul className="max-h-72 overflow-y-auto pr-1" role="listbox" aria-multiselectable="true" aria-label="Episodes">
+        <ul className="max-h-72 overflow-y-auto pr-1" aria-label="Episodes">
           {options.length === 0 && <li className="px-2 py-3 text-xs text-muted-foreground">No episodes match “{q}”.</li>}
           {options.map((e) => {
             const checked = selected.includes(e.id)

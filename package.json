@@ -29,7 +29,7 @@
     "lint": "eslint .",
     "fetch-data": "node scripts/fetch-data.mjs",
     "prebuild": "node scripts/fetch-data.mjs",
-    "test:analytics": "vitest run --config vitest.analytics.config.ts"
+    "test:analytics": "vitest run src/analytics src/server"
   },
   "dependencies": {
     "@base-ui/react": "~1.6.0",

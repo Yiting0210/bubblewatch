@@ -15,7 +15,7 @@ cd app
 npm install
 npx deepspace auth login        # browser OAuth (GitHub/Google)
 npx deepspace dev start         # local worker + Vite
-npx vitest run --config vitest.analytics.config.ts   # analytics + API unit tests
+npm run test:analytics          # analytics + API unit tests (npx vitest run = all)
 npx tsc --noEmit                # typecheck
 npm run build                   # production build
 npx deepspace deploy            # deploy to https://bubblewatch.app.space

@@ -132,6 +132,10 @@ export default function Dashboard() {
   const openEpisode = episodes?.episodes.find((e) => e.status === 'open') ?? null
   const marketState = openEpisode ?? episodes?.latestPullback ?? null
   const confirmedTargets = episodes ? [...episodes.episodes].reverse() : []
+  // Pin the data date so a saved study rebuilds exactly as saved, even after a data refresh
+  // removes or renames its "latest pullback" target.
+  const saveConfig: AnalysisParams | null =
+    params?.targetEpisodeId && episodes ? { ...params, cutoff: params.cutoff ?? episodes.coverage.lastDate } : null
   const largestRally = targetLine?.rallySummary.maxAmplitude ?? null
 
   return (
@@ -406,7 +410,7 @@ export default function Dashboard() {
           <div className="grid items-start gap-3 lg:grid-cols-2">
             <EventsPanel data={result} />
             <Panel title="Saved research · private" id="saved-research">
-              <SavedResearch current={params?.targetEpisodeId ? params : null} onLoad={restore} />
+              <SavedResearch current={saveConfig} onLoad={restore} />
             </Panel>
           </div>
 
@@ -416,7 +420,7 @@ export default function Dashboard() {
 
       {!result && error && (
         <Panel title="Saved research · private" id="saved-research">
-          <SavedResearch current={params?.targetEpisodeId ? params : null} onLoad={restore} />
+          <SavedResearch current={saveConfig} onLoad={restore} />
         </Panel>
       )}
     </div>

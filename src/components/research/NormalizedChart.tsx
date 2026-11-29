@@ -215,7 +215,6 @@ export function NormalizedChart({ data }: { data: AnalysisResponse }) {
           <div
             className="pointer-events-none absolute top-2 z-10 min-w-[16rem] rounded border border-border bg-[#0E1624]/95 p-2 text-xs shadow-lg"
             style={tipLeft ? { right: wrapWidth - cursorX + 12 } : { left: cursorX + 12 }}
-            role="status"
           >
             <div className="mb-1.5 font-semibold tabular-nums text-foreground">
               {hover === 0 ? 'Peak (T0)' : `T${hover > 0 ? '+' : ''}${hover} sessions`}

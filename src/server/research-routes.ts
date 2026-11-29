@@ -19,6 +19,47 @@ function fail(c: Context, status: 400 | 404 | 413 | 502, message: string) {
   return c.json({ error: { status, message } }, status)
 }
 
+export const MAX_BODY_BYTES = 10_000
+
+/** Reads at most `limit` bytes of the body; null when it is larger (chunked bodies have no content-length). */
+async function readBodyLimited(req: Request, limit: number): Promise<string | null> {
+  if (Number(req.headers.get('content-length') ?? 0) > limit) return null
+  if (!req.body) return ''
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > limit) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const ch of chunks) {
+    all.set(ch, at)
+    at += ch.byteLength
+  }
+  return new TextDecoder().decode(all)
+}
+
+// shortcut: per-isolate result cache, not a true rate limit — identical requests
+// become free, but distinct ones still compute; add a platform rate limit if abused.
+// Results are deterministic for a deploy (data is a bundled snapshot), so entries never go stale.
+const CACHE_MAX = 200
+const resultCache = new Map<string, unknown>()
+function cached<T>(key: string, compute: () => T): T {
+  if (resultCache.has(key)) return resultCache.get(key) as T
+  const value = compute()
+  if (resultCache.size >= CACHE_MAX) resultCache.delete(resultCache.keys().next().value!)
+  resultCache.set(key, value)
+  return value
+}
+
 async function loadOr502(c: Context, seriesId: string) {
   const meta = findSeries(seriesId)
   if (!meta) return { error: fail(c, 404, `Unknown seriesId ${seriesId}`) }
@@ -33,7 +74,7 @@ async function loadOr502(c: Context, seriesId: string) {
 export function registerResearchRoutes(app: Hono<AppContext>): void {
   app.get('/api/series', (c) =>
     c.json({
-      series: SERIES.map(({ csvUrl: _csv, ...meta }) => meta),
+      series: SERIES,
       controls: {
         windows: WINDOW_OPTIONS,
         rallyThresholds: RALLY_THRESHOLDS,
@@ -50,7 +91,7 @@ export function registerResearchRoutes(app: Hono<AppContext>): void {
     const r = await loadOr502(c, seriesId)
     if (r.error) return r.error
     try {
-      return c.json(listEpisodes(r.loaded, cutoffRaw))
+      return c.json(cached(`episodes:${seriesId}:${cutoffRaw}`, () => listEpisodes(r.loaded, cutoffRaw)))
     } catch (e) {
       if (e instanceof RequestError) return fail(c, e.status, e.message)
       throw e
@@ -58,11 +99,11 @@ export function registerResearchRoutes(app: Hono<AppContext>): void {
   })
 
   app.post('/api/analyze', async (c) => {
-    const len = Number(c.req.header('content-length') ?? 0)
-    if (len > 10_000) return fail(c, 413, 'Request too large')
+    const text = await readBodyLimited(c.req.raw, MAX_BODY_BYTES)
+    if (text === null) return fail(c, 413, 'Request too large')
     let body: unknown
     try {
-      body = await c.req.json()
+      body = JSON.parse(text)
     } catch {
       return fail(c, 400, 'Body must be JSON')
     }
@@ -74,7 +115,7 @@ export function registerResearchRoutes(app: Hono<AppContext>): void {
     const r = await loadOr502(c, parsed.data.seriesId)
     if (r.error) return r.error
     try {
-      return c.json(analyze(r.loaded, parsed.data))
+      return c.json(cached(`analyze:${JSON.stringify(parsed.data)}`, () => analyze(r.loaded, parsed.data)))
     } catch (e) {
       if (e instanceof RequestError) return fail(c, e.status, e.message)
       throw e

@@ -7,7 +7,7 @@ export type AnalysisResponse = ReturnType<typeof analyze>
 export type EpisodesResponse = ReturnType<typeof listEpisodes>
 export type AnalysisParams = Omit<AnalyzeRequest, never>
 export interface SeriesResponse {
-  series: Omit<SeriesMeta, 'csvUrl'>[]
+  series: SeriesMeta[]
   controls: {
     windows: number[]
     rallyThresholds: number[]
@@ -45,7 +45,5 @@ export const api = {
     }),
 }
 
-export const pct = (v: number | null | undefined, digits = 1) =>
-  v === null || v === undefined ? 'N/A' : `${(v * 100).toFixed(digits)}%`
 export const num = (v: number | null | undefined, digits = 0) =>
   v === null || v === undefined ? 'N/A' : v.toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits })

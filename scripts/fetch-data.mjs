@@ -1,12 +1,16 @@
 // Downloads a dated snapshot of each catalog series from FRED into ./data
-// (gitignored; never committed). Run before `vite build` / deploy:
+// (gitignored; never committed). Runs as `prebuild`, or by hand:
 //   npm run fetch-data
 // The worker bundles the CSV (server-only import), so no price file is
 // served as a public static asset and the app does not depend on FRED
 // accepting requests from Cloudflare Workers at runtime.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const SERIES = ['NASDAQCOM', 'SP500', 'NIKKEI225']
+// Single source of truth: the `id: '...'` entries of SERIES in src/data/catalog.ts.
+const catalog = readFileSync(new URL('../src/data/catalog.ts', import.meta.url), 'utf8')
+const SERIES = [...catalog.matchAll(/^\s+id: '([A-Z0-9]+)',\r?$/gm)].map((m) => m[1])
+if (SERIES.length === 0) throw new Error('No series ids found in src/data/catalog.ts')
+
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true })
 for (const id of SERIES) {
   const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`

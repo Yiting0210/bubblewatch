@@ -19,17 +19,14 @@
 
 import { parseFredCsv } from '../analytics/series'
 import type { Observation } from '../analytics/types'
-import nasdaqCsv from '../../data/NASDAQCOM.csv?raw'
-import nasdaqMeta from '../../data/NASDAQCOM.meta.json'
-import sp500Csv from '../../data/SP500.csv?raw'
-import sp500Meta from '../../data/SP500.meta.json'
-import nikkeiCsv from '../../data/NIKKEI225.csv?raw'
-import nikkeiMeta from '../../data/NIKKEI225.meta.json'
+// SERIES below is the single list of series: scripts/fetch-data.mjs reads the ids from this file.
+const csvFiles = import.meta.glob<string>('../../data/*.csv', { query: '?raw', import: 'default', eager: true })
+const metaFiles = import.meta.glob<{ retrievedAt: string }>('../../data/*.meta.json', { import: 'default', eager: true })
 
-const SNAPSHOTS: Record<string, { csv: string; retrievedAt: string }> = {
-  NASDAQCOM: { csv: nasdaqCsv, retrievedAt: nasdaqMeta.retrievedAt },
-  SP500: { csv: sp500Csv, retrievedAt: sp500Meta.retrievedAt },
-  NIKKEI225: { csv: nikkeiCsv, retrievedAt: nikkeiMeta.retrievedAt },
+function snapshot(id: string): { csv: string; retrievedAt: string } | undefined {
+  const csv = csvFiles[`../../data/${id}.csv`]
+  const meta = metaFiles[`../../data/${id}.meta.json`]
+  return csv && meta ? { csv, retrievedAt: meta.retrievedAt } : undefined
 }
 
 export interface SeriesMeta {
@@ -43,7 +40,6 @@ export interface SeriesMeta {
   sourceName: string
   sourceUrl: string
   sourceIdentifier: string
-  csvUrl: string
   licenseNote: string
 }
 
@@ -59,7 +55,6 @@ export const SERIES: SeriesMeta[] = [
     sourceName: 'Nasdaq, Inc., retrieved from FRED, Federal Reserve Bank of St. Louis',
     sourceUrl: 'https://fred.stlouisfed.org/series/NASDAQCOM',
     sourceIdentifier: 'FRED:NASDAQCOM',
-    csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM',
     licenseNote:
       '© Nasdaq, Inc. FRED tag "Copyrighted: pre-approval required": without Nasdaq\'s permission, use is limited to non-commercial educational or personal use. Shown here for a non-commercial research/assessment demo only; no download is offered. Any other use requires a license from Nasdaq.',
   },
@@ -74,7 +69,6 @@ export const SERIES: SeriesMeta[] = [
     sourceName: 'S&P Dow Jones Indices LLC, retrieved from FRED, Federal Reserve Bank of St. Louis',
     sourceUrl: 'https://fred.stlouisfed.org/series/SP500',
     sourceIdentifier: 'FRED:SP500',
-    csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500',
     licenseNote:
       '© S&P Dow Jones Indices LLC. FRED tag "Copyrighted: pre-approval required": without the owner’s permission, use is limited to non-commercial educational or personal use. FRED publishes only about the last 10 years, so earlier cycles (2000, 2008) are unavailable for this index. Shown for a non-commercial research/assessment demo only.',
   },
@@ -89,7 +83,6 @@ export const SERIES: SeriesMeta[] = [
     sourceName: 'Nikkei Inc., retrieved from FRED, Federal Reserve Bank of St. Louis',
     sourceUrl: 'https://fred.stlouisfed.org/series/NIKKEI225',
     sourceIdentifier: 'FRED:NIKKEI225',
-    csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NIKKEI225',
     licenseNote:
       'Copyrighted: citation required (FRED). Displayed with attribution to Nikkei Inc. and FRED for non-commercial research. Commercial redistribution needs separate licensing.',
   },
@@ -113,7 +106,7 @@ export function findSeries(id: string): SeriesMeta | undefined {
 export async function loadSeries(meta: SeriesMeta): Promise<LoadedSeries> {
   const hit = cache.get(meta.id)
   if (hit) return hit
-  const snap = SNAPSHOTS[meta.id]
+  const snap = snapshot(meta.id)
   if (!snap) throw new Error('No data snapshot bundled for this series')
   if (!snap.csv.startsWith('observation_date,')) throw new Error('Unexpected source format')
   const parsed = parseFredCsv(snap.csv)
