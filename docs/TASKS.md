@@ -32,7 +32,7 @@ App root: `app/` (scaffold could not go in the repo root because it holds .zip/.
 **Gate:** passed (agent-verified with DeepSpace test accounts; applicant manual check pending).
 
 ## Optional only if all mandatory gates pass early
-- [ ] Macro overlays / another equity index — not done (no additional citation-permitted daily equity index found on FRED in the time available).
+- [x] Another equity index — NASDAQ Composite (default) and S&P 500 (last 10 years) added from FRED under the non-commercial educational allowance (applicant decision, 2026-11-28); SOX unavailable (not on FRED). Macro overlays not done.
 - [ ] Event return analysis — not done.
 - [x] Current 2026 comparison — available because the dataset runs to 2026-11-27 (open episode from the 2026-06-25 peak).
 - [ ] AI summary — not done (out of time; not needed for core).

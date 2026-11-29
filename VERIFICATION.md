@@ -41,3 +41,13 @@ All entries below were actually run by the coding agent (Claude Code) on 2026-11
 - [ ] Checked a second account cannot see the first account's study
 - [ ] Reviewed the code and can explain the episode, rally and similarity rules
 - Notes:
+
+## Update: US indices added (applicant decision)
+
+| # | Check | Command / method | Result |
+|---|---|---|---|
+| 20 | Licensing re-check | FRED legal page | "pre-approval required" series may be used without the owner's permission only for non-commercial educational or personal use; applicant chose to show NASDAQCOM and SP500 on that basis. SOX: not on FRED (FRED search). Kenneth French library: reproduction forbidden without permission. |
+| 21 | Live `/api/series` | `curl` | NASDAQCOM, SP500, NIKKEI225 |
+| 22 | Live `/api/episodes` per index | `curl` | NASDAQCOM 1971-02-05→2026-11-27, 13 episodes (incl. 2000-03-10 −77.9%, recovered 2015-04-23), latest pullback from 2026-10-06 at −12.6%; SP500 2016-11-28→2026-11-25, 2 episodes (2020, 2022), pullback −8.1%; NIKKEI225 unchanged (12) |
+| 23 | Live `/api/analyze` NASDAQ pullback vs 2000 & 2021 | `curl` | 200; 13 eligible similarity candidates; Fed events 2001-01-03 and 2022-03-16 mapped |
+| 24 | Unit tests / E2E on live URL | `npx vitest run`; Playwright `research` with BW_BASE_URL | 30 passed; 2 passed (guest default now NASDAQ from 1971-02-05) |
