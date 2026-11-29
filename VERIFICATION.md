@@ -97,16 +97,16 @@ Paid calls approved by the applicant on 2026-11-28 (budget: under $0.15 total).
 
 ### AI research: what is real vs mocked (2026-11-28)
 
-No paid call was made after the applicant's instruction. Owner usage before and after all tests below: 2 calls total (the approved CLI calls in #40–#41), 499.82 of 500 free-tier credits remaining ().
+No paid call was made after the applicant's instruction. Owner usage before and after all tests below: 2 calls total (the approved CLI calls in #40–#41), 499.82 of 500 free-tier credits remaining (`npx deepspace app usage --json`).
 
 | Evidence | Kind | What it proves |
 |---|---|---|
 | #39 401 without/with fake token (live) | **Real** | Paid flow unreachable without sign-in |
-| #40 Coinbase response  | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
-| #41 Anthropic response  | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
+| #40 Coinbase response `{amount, base, currency}` | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
+| #41 Anthropic response `content[].text` | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
 | #42 Insufficient credits (live, test account) — re-run 2026-11-28 | **Real** | Live server → DeepSpace proxy refusal → user-facing message + dashboard link |
-|  (8 tests) | **Mocked** integration boundary (, record store); real action, analytics, data | Call order; cutoff skips Coinbase and bounds Exa dates; undated/post-cutoff sources dropped; invalid citations removed; insufficient credits stops the flow; Exa failure degrades; bad AI JSON refused; cache avoids paid calls; daily cap; invalid params |
-|  "renders a report from a mocked action response" (live site) | **Mocked** action response in the browser | Report, citations, skipped-BTC note and dropped-citation note render |
-|  (7 tests) | Pure functions | Billing guard, evidence filter, citation validation, parsers |
+| `src/actions/ai-research-action.test.ts` (8 tests) | **Mocked** integration boundary (`tools.integration`, record store); real action, analytics, data | Call order; cutoff skips Coinbase and bounds Exa dates; undated/post-cutoff sources dropped; invalid citations removed; insufficient credits stops the flow; Exa failure degrades; bad AI JSON refused; cache avoids paid calls; daily cap; invalid params |
+| `tests/ai-credits.spec.ts` "renders a report from a mocked action response" (live site) | **Mocked** action response in the browser | Report, citations, skipped-BTC note and dropped-citation note render |
+| `src/server/ai-research.test.ts` (7 tests) | Pure functions | Billing guard, evidence filter, citation validation, parsers |
 
-**Unverified:** a real  call (request accepted with our date filters and ; real result quality), and a real full report through the deployed action (all three calls together, real latency and cost). The 500 free-tier credits (~US) would cover this; running it is the applicant's decision.
+**Unverified:** a real `exa/search` call (whether the provider accepts our date filters and `contents.highlights`; real result quality), and a real full report through the deployed action (all three calls together, real latency and cost). The 500 free-tier credits (about US$5) would cover this; running it is the applicant's decision.
