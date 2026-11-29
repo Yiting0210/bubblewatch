@@ -30,6 +30,8 @@ interface ReportData {
     contraryEvidence: Point[]
     unknowns: string[]
     droppedCitations: number
+    uncitedObservations?: string[]
+    unverifiedNumbers?: string[]
   }
   evidence: Evidence[]
   evidenceWindow: { start: string; end: string }
@@ -71,7 +73,7 @@ function Cites({ sources, evidence }: { sources: number[]; evidence: Evidence[] 
       {sources.map((n) => {
         const ev = evidence.find((e) => e.n === n)
         return ev ? (
-          <a key={n} href={`#ev-${n}`} className="ml-0.5 text-[11px] text-primary hover:underline" title={ev.title}>
+          <a key={n} href={`#ev-${n}`} className="ml-0.5 text-[11px] text-primary hover:underline" title={`${ev.title}${ev.snippet ? ` — "${ev.snippet}"` : ''}`}>
             [{n}]
           </a>
         ) : null
@@ -163,7 +165,8 @@ export function AiResearchPanel({ params }: { params: AnalysisParams | null }) {
               {(['supportingEvidence', 'contraryEvidence'] as const).map((k) => (
                 <section key={k}>
                   <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {k === 'supportingEvidence' ? 'Supporting evidence' : 'Contrary evidence'}
+                    {k === 'supportingEvidence' ? 'Model-cited: supporting' : 'Model-cited: contrary'}
+                    <span className="ml-1 normal-case tracking-normal">(the model's reading — check the cited source)</span>
                   </h4>
                   {state.data.report[k].length === 0 ? (
                     <p className="mt-1 text-xs text-muted-foreground">None identified.</p>
@@ -180,6 +183,21 @@ export function AiResearchPanel({ params }: { params: AnalysisParams | null }) {
                 </section>
               ))}
             </div>
+
+            {(state.data.report.uncitedObservations?.length ?? 0) > 0 && (
+              <section>
+                <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Uncited model observations (no source)</h4>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-muted-foreground">
+                  {state.data.report.uncitedObservations!.map((t) => <li key={t}>{t}</li>)}
+                </ul>
+              </section>
+            )}
+
+            {(state.data.report.unverifiedNumbers?.length ?? 0) > 0 && (
+              <p role="note" className="rounded border border-caution/40 bg-caution/10 px-3 py-2 text-xs text-caution">
+                Numbers not found in the computed metrics or the retrieved sources: {state.data.report.unverifiedNumbers!.join(', ')}. Treat them as unverified.
+              </p>
+            )}
 
             {state.data.report.unknowns.length > 0 && (
               <section>
@@ -228,7 +246,7 @@ export function AiResearchPanel({ params }: { params: AnalysisParams | null }) {
             <p className="text-[10.5px] text-muted-foreground">
               Generated {new Date(state.data.generatedAt).toUTCString()} by {state.data.model} from data through {state.data.dataThrough}
               {state.data.settings.cutoff ? ` (cutoff ${state.data.settings.cutoff})` : ''}
-              {state.data.cached ? ' · served from cache (no new charge)' : ''}
+              {state.data.cached ? ' · served from cache: generated earlier for the same settings and data date, no new charge; the Bitcoin price is from that time' : ''}
               {state.data.report.droppedCitations > 0 ? ` · ${state.data.report.droppedCitations} invalid citation(s) removed` : ''}. AI text can be
               wrong; it is not investment advice. Sources are external and unverified, unlike the curated event list.
             </p>

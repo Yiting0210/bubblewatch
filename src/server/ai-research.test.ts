@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { integrations } from '../integrations'
-import { evidenceQuery, evidenceWindow, extractText, filterEvidence, metricsForModel, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
+import { evidenceQuery, evidenceWindow, extractText, filterEvidence, metricsForModel, nonUserBilled, numbersIn, parseBtcUsd, validateReport } from './ai-research'
 
 describe('billing guard', () => {
   it('the shipped config bills coinbase, exa and anthropic to the caller', () => {
@@ -31,6 +31,23 @@ describe('filterEvidence respects the cutoff window', () => {
   })
   it('non-array input gives no evidence', () => {
     expect(filterEvidence(undefined, window)).toEqual([])
+  })
+})
+
+describe('validateReport: evidence integrity (review P1 #8)', () => {
+  const json = (o: object) => JSON.stringify(o)
+  it('a point whose citations are all invalid becomes an uncited observation, not evidence', () => {
+    const r = validateReport(json({ headline: 'H', summary: 'S', supportingEvidence: [{ point: 'Claim A', sources: [9] }, { point: 'Claim B', sources: [1] }] }), 2)!
+    expect(r.supportingEvidence.map((p) => p.point)).toEqual(['Claim B'])
+    expect(r.uncitedObservations).toEqual(['Claim A'])
+  })
+  it('flags percentages found in neither the metrics nor the sources', () => {
+    const allowed = [...numbersIn({ peakToLowLossPct: 18.05, currentLossPct: 12.57 }), ...numbersIn('yields at 4.85% per source')]
+    const r = validateReport(json({ headline: 'Down 18.05%', summary: 'Now -12.6%, yields 4.85%, earnings +30%' }), 0, allowed)!
+    expect(r.unverifiedNumbers).toEqual(['30%'])
+  })
+  it('numbersIn reads numeric leaves and numbers inside text', () => {
+    expect(numbersIn({ a: -1.5, b: ['x 2,500 y', { c: 3 }] })).toEqual([1.5, 2500, 3])
   })
 })
 

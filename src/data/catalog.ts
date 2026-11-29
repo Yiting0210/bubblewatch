@@ -88,6 +88,11 @@ export const SERIES: SeriesMeta[] = [
   },
 ]
 
+// Fail at worker start (so a deploy is not confirmed) rather than answering 502 later:
+// the build no longer downloads data (review P2 #14), so a clone must run `npm run fetch-data`.
+const missing = SERIES.filter((s) => !snapshot(s.id)).map((s) => s.id)
+if (missing.length) throw new Error(`Data snapshot missing for ${missing.join(', ')} — run npm run fetch-data before building`)
+
 export interface LoadedSeries {
   meta: SeriesMeta
   observations: Observation[]

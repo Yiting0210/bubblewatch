@@ -172,14 +172,44 @@ export interface ResearchReport {
   contraryEvidence: ReportPoint[]
   unknowns: string[]
   droppedCitations: number
+  /** Points the model made without any valid citation (review P1 #8): shown apart, never as evidence. */
+  uncitedObservations: string[]
+  /** Percentages in the text found neither in the computed metrics nor in the retrieved sources. */
+  unverifiedNumbers: string[]
 }
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const strList = (v: unknown, n: number, max: number) =>
   Array.isArray(v) ? v.map((x) => str(x, max)).filter(Boolean).slice(0, n) : []
 
-/** Parse the model's JSON and keep only citations that exist in the evidence list. */
-export function validateReport(text: string, evidenceCount: number): ResearchReport | null {
+const NUMBER_RE = /\d+(?:[.,]\d+)*/g
+/** Every number in a value: numeric leaves of objects plus numbers written inside strings. */
+export function numbersIn(value: unknown): number[] {
+  if (typeof value === 'number') return Number.isFinite(value) ? [Math.abs(value)] : []
+  if (typeof value === 'string') return (value.match(NUMBER_RE) ?? []).map((s) => Number(s.replace(/,/g, '')))
+  if (Array.isArray(value)) return value.flatMap(numbersIn)
+  if (value && typeof value === 'object') return Object.values(value).flatMap(numbersIn)
+  return []
+}
+
+/** Percentages written in `texts` that match no allowed number within 0.1. */
+export function unverifiedPercentages(texts: string[], allowed: number[]): string[] {
+  const out = new Set<string>()
+  for (const t of texts) {
+    for (const m of t.matchAll(/(\d+(?:\.\d+)?)\s?%/g)) {
+      const v = Number(m[1])
+      if (!allowed.some((a) => Math.abs(a - v) <= 0.1)) out.add(`${m[1]}%`)
+    }
+  }
+  return [...out]
+}
+
+/**
+ * Parse the model's JSON. Citations must point at retrieved evidence; points with no valid
+ * citation become uncited observations; percentages are checked against `allowedNumbers`
+ * (computed metrics + numbers in the retrieved sources).
+ */
+export function validateReport(text: string, evidenceCount: number, allowedNumbers: number[] = []): ResearchReport | null {
   const start = text.indexOf('{')
   const end = text.lastIndexOf('}')
   if (start < 0 || end <= start) return null
@@ -190,6 +220,7 @@ export function validateReport(text: string, evidenceCount: number): ResearchRep
     return null
   }
   let dropped = 0
+  const uncited: string[] = []
   const points = (v: unknown): ReportPoint[] =>
     (Array.isArray(v) ? v : [])
       .slice(0, 4)
@@ -199,7 +230,11 @@ export function validateReport(text: string, evidenceCount: number): ResearchRep
         dropped += all.length - ok.length
         return { point: str(p?.point, 400), sources: [...new Set(ok)] }
       })
-      .filter((p) => p.point)
+      .filter((p) => {
+        if (!p.point) return false
+        if (p.sources.length === 0) uncited.push(p.point)
+        return p.sources.length > 0
+      })
   const report: ResearchReport = {
     headline: str(raw.headline, 160),
     summary: str(raw.summary, 900),
@@ -207,8 +242,13 @@ export function validateReport(text: string, evidenceCount: number): ResearchRep
     supportingEvidence: points(raw.supportingEvidence),
     contraryEvidence: points(raw.contraryEvidence),
     unknowns: strList(raw.unknowns, 4, 300),
-    droppedCitations: 0,
+    droppedCitations: dropped,
+    uncitedObservations: uncited,
+    unverifiedNumbers: [],
   }
-  report.droppedCitations = dropped
+  report.unverifiedNumbers = unverifiedPercentages(
+    [report.headline, report.summary, ...report.historicalComparison, ...report.supportingEvidence.map((p) => p.point), ...report.contraryEvidence.map((p) => p.point), ...uncited],
+    allowedNumbers,
+  )
   return report.headline || report.summary ? report : null
 }
