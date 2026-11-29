@@ -66,3 +66,5 @@ Files changed: `index.html`, `src/styles.css`, `src/themes.css`, `src/themes.ts`
 | 30 | Chart keyboard (live) | focus chart, ArrowRight | tooltip shows session, dates, closes, % vs peak for every line |
 
 Unresolved: none blocking. Wide tables (episode metrics, rallies) scroll inside their panel on narrow screens by design.
+
+Open item: the UI polish brief was truncated inside section 7 (chart improvements); all visible requirements are done, any remaining items await the applicant.
