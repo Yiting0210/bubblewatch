@@ -18,6 +18,11 @@
 
 export const THEMES = [
   {
+    id: 'terminal',
+    label: 'Terminal',
+    description: 'BubbleWatch dark financial research theme (default).',
+  },
+  {
     id: 'slate',
     label: 'Slate',
     description: 'Neutral dark placeholder default. Replace with your own theme.',

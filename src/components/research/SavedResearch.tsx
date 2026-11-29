@@ -9,6 +9,7 @@ import { AuthOverlay, useAuth, useMutations, useQuery } from 'deepspace'
 import { RESEARCH_NAME_MAX } from '../../schemas/research-schema'
 import type { AnalysisParams } from '../../lib/api'
 import { useToast } from '@/components/ui'
+import { buttonCls, primaryButtonCls, selectCls } from './ui'
 
 interface ResearchRow {
   name: string
@@ -21,8 +22,8 @@ export function SavedResearch({ current, onLoad }: { current: AnalysisParams | n
   if (!isSignedIn) {
     return (
       <div className="text-sm text-muted-foreground">
-        <p className="mb-2">Sign in to save private research configurations. Analysis works without an account.</p>
-        <button className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground" onClick={() => setShowAuth(true)}>
+        <p className="mb-2">Sign in to save private research configurations. Analysis works without an account; saved studies are visible only to you.</p>
+        <button className={primaryButtonCls} onClick={() => setShowAuth(true)}>
           Sign in
         </button>
         {showAuth && <AuthOverlay onClose={() => setShowAuth(false)} />}
@@ -78,7 +79,7 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
           <label htmlFor="save-name" className="sr-only">Research name</label>
           <input
             id="save-name"
-            className="w-full rounded-md border border-input bg-background px-2 py-1.5"
+            className={`${selectCls} w-full`}
             placeholder="Name this configuration"
             value={name}
             maxLength={RESEARCH_NAME_MAX}
@@ -89,7 +90,7 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
         <button
           type="submit"
           disabled={!ready || busy || !current || !name.trim() || !!nameError}
-          className="rounded-md bg-primary px-3 py-1.5 text-primary-foreground disabled:opacity-50"
+          className={primaryButtonCls}
         >
           Save current
         </button>
@@ -98,7 +99,7 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
       {status === 'loading' && <p className="text-muted-foreground">Loading saved research…</p>}
       {status === 'error' && <p className="text-destructive">Could not load saved research: {error}</p>}
       {status === 'ready' && records.length === 0 && <p className="text-muted-foreground">No saved research yet.</p>}
-      <ul className="divide-y divide-border">
+      <ul className="max-h-80 divide-y divide-border overflow-y-auto">
         {records.map((r) => (
           <li key={r.recordId} className="flex flex-wrap items-center gap-2 py-2" data-testid="saved-research-item" data-record-id={r.recordId}>
             {editing === r.recordId ? (
@@ -115,15 +116,15 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
               >
                 <input
                   aria-label="New name"
-                  className="flex-1 rounded-md border border-input bg-background px-2 py-1"
+                  className={`${selectCls} flex-1`}
                   value={editName}
                   maxLength={RESEARCH_NAME_MAX}
                   onChange={(e) => setEditName(e.target.value)}
                 />
-                <button type="submit" disabled={busy || !!validName(editName)} className="rounded-md border border-border px-2 py-1 disabled:opacity-50">
+                <button type="submit" disabled={busy || !!validName(editName)} className={buttonCls}>
                   Save
                 </button>
-                <button type="button" className="rounded-md px-2 py-1 text-muted-foreground" onClick={() => setEditing(null)}>
+                <button type="button" className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground" onClick={() => setEditing(null)}>
                   Cancel
                 </button>
               </form>
@@ -136,11 +137,11 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
                     {r.data.config.cutoff ?? 'latest'} · updated {new Date(r.updatedAt).toLocaleString()}
                   </div>
                 </div>
-                <button className="rounded-md border border-border px-2 py-1" onClick={() => onLoad(r.data.config)}>
+                <button className={buttonCls} onClick={() => onLoad(r.data.config)}>
                   Restore
                 </button>
                 <button
-                  className="rounded-md border border-border px-2 py-1"
+                  className={buttonCls}
                   disabled={!ready || busy}
                   onClick={() => {
                     setEditing(r.recordId)
@@ -150,7 +151,7 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
                   Rename
                 </button>
                 <button
-                  className="rounded-md border border-destructive/50 px-2 py-1 text-destructive disabled:opacity-50"
+                  className={`${buttonCls} border-negative/40 text-negative`}
                   disabled={!ready || busy}
                   onClick={() => {
                     if (window.confirm(`Delete "${r.data.name}"? This cannot be undone.`)) void run(() => removeConfirmed(r.recordId), 'Deleted')

@@ -70,7 +70,7 @@ export default function Navigation() {
   return (
     <>
       <nav data-testid="app-navigation" className="border-b border-border bg-background">
-        <div className="mx-auto flex h-12 max-w-7xl items-center gap-4 px-4">
+        <div className="mx-auto flex h-12 max-w-[1600px] items-center gap-4 px-4">
           <Link to="/home" className="text-sm font-semibold text-foreground">
             {APP_NAME}
           </Link>

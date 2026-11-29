@@ -53,6 +53,9 @@
 
   /* Status colors — constant across all themes */
   --color-success: #10b981;
+  --color-positive: #5BC6A2;
+  --color-negative: #F17B86;
+  --color-caution: #E7BC74;
   --color-success-foreground: #ffffff;
   --color-warning: #f59e0b;
   --color-warning-foreground: #ffffff;

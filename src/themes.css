@@ -44,3 +44,35 @@
   --color-shell: #fafafa;
   --color-shell-panel: #ffffff;
 }
+
+/* BubbleWatch terminal — dark financial research theme (the app's default). */
+[data-theme="terminal"] {
+  color-scheme: dark;
+  --color-background: #0A101B;
+  --color-foreground: #E6EDF7;
+  --color-card: #131D2B;
+  --color-card-foreground: #E6EDF7;
+  --color-popover: #131D2B;
+  --color-popover-foreground: #E6EDF7;
+  --color-primary: #6BA7FF;
+  --color-primary-foreground: #0A101B;
+  --color-secondary: #18233A;
+  --color-secondary-foreground: #E6EDF7;
+  --color-muted: #18233A;
+  --color-muted-foreground: #92A1B5;
+  --color-accent: #1A2638;
+  --color-accent-foreground: #E6EDF7;
+  --color-destructive: #F17B86;
+  --color-destructive-foreground: #0A101B;
+  --color-border: #243247;
+  --color-input: #243247;
+  --color-ring: #6BA7FF;
+  --color-positive: #5BC6A2;
+  --color-negative: #F17B86;
+  --color-caution: #E7BC74;
+  --radius: 0.5rem;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --color-shell: #0A101B;
+  --color-shell-panel: #131D2B;
+}
