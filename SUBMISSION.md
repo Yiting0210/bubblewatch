@@ -9,6 +9,7 @@ A full-stack market-cycle research app on DeepSpace. Visitors pick an index (NAS
 As of 2026-11-27 the NASDAQ and S&P 500 have no confirmed 2026 bear market (pullbacks of 12.6% and 8.1% from 2026-10-06 peaks); the Nikkei has an open 2026 episode (peak 2026-06-25, 22.0% to the 2026-11-20 low). Open episodes are labelled open; lows are not called bottoms.
 
 ## DeepSpace integrations
+- **Third-party integrations via the DeepSpace proxy (AI research report):** `coinbase/crypto-price`, `exa/search`, `anthropic/chat-completion`, all billed to the signed-in user (`src/integrations.ts`), called from the `aiResearchReport` server action with a daily cap, cache and cutoff-respecting evidence. Verified: auth gate, real response shapes of Coinbase and Anthropic, insufficient-credits path on the live site, and 15 mocked/pure tests. **Not verified end to end:** a real Exa call and a full real report (no further paid calls by applicant decision).
 - Official scaffold (Vite + React + Hono worker on Cloudflare Workers), `deepspace deploy`, logs used for debugging.
 - Native auth: `AuthOverlay` (GitHub/Google), `signOut`, `useAuth`.
 - Native persistence: a RecordRoom collection with server-side RBAC (`'own'` for read/update/delete, `writableFields`, `maxLength`, closed to anonymous). Owner identity is the server-set `createdBy`.

@@ -59,7 +59,8 @@ All research numbers are computed on the worker; the browser only renders the JS
 - **Scaffold/runtime:** `npm create deepspace` (Vite + React + Hono worker on Cloudflare Workers), deployed with `npx deepspace deploy`.
 - **Auth:** DeepSpace native auth (`DeepSpaceAuthProvider`, `AuthOverlay` with GitHub/Google, `signOut` in the nav). No custom password handling.
 - **Persistence:** a `research` collection in the app's RecordRoom Durable Object. Permissions: `member`/`admin` → `read/update/delete: 'own'`, `create: true`, `writableFields: ['name','config']`; `viewer` and `*` (signed-out) → nothing. Ownership is the envelope's server-set `createdBy`, enforced inside the Durable Object before records are sent over the WebSocket. Name length (≤80) is enforced server-side with `maxLength` (verified: an over-limit write is refused on the ack). The JSON `config` column has no server-side size/shape check — a known gap; restored configs are re-validated by `/api/analyze` before use.
-- Not used (intentionally): realtime collaboration, messaging, payments, AI.
+- **AI research report (third-party integrations through the DeepSpace proxy):** `coinbase/crypto-price` (current BTC spot, only without a cutoff), `exa/search` (dated sources, window ends at the cutoff), `anthropic/chat-completion` (structured report, citations validated against retrieved sources). All three are `billing: 'user'`: the signed-in caller pays with their own DeepSpace credits, and the action refuses to run if any is not user-billed. Server action `aiResearchReport` (`src/actions/index.ts`), 5 reports per user per day, 10-minute cache. Runs only on an explicit click.
+- Not used (intentionally): realtime collaboration, messaging, payments.
 
 ## Methodology (see ../SPEC.md §4)
 

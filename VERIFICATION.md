@@ -93,4 +93,20 @@ Paid calls approved by the applicant on 2026-11-28 (budget: under $0.15 total).
 | 41 | Anthropic response shape (paid, CLI) | `integrations invoke anthropic/chat-completion` (claude-haiku-5-5, 20 tokens) | `content[].text`; `costUsd` 0.0000074 |
 | 42 | Insufficient credits (live, test account) | `tests/ai-credits.spec.ts` | alert "Your DeepSpace credits are not enough for this report…" with dashboard link; 1 passed |
 | 43 | Existing features unchanged | saved `/api/analyze` responses; live E2E | 4/4 identical; 2 passed; 41 unit tests pass |
-| 44 | Full report, latest data + historical cutoff (paid, applicant account) | **PENDING** — needs the applicant's own sign-in in a browser | — |
+| 44 | Full report, latest data + historical cutoff (paid, applicant account) | **NOT RUN** — applicant chose no further paid calls (2026-11-28) | **Unverified end to end** (see below) |
+
+### AI research: what is real vs mocked (2026-11-28)
+
+No paid call was made after the applicant's instruction. Owner usage before and after all tests below: 2 calls total (the approved CLI calls in #40–#41), 499.82 of 500 free-tier credits remaining ().
+
+| Evidence | Kind | What it proves |
+|---|---|---|
+| #39 401 without/with fake token (live) | **Real** | Paid flow unreachable without sign-in |
+| #40 Coinbase response  | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
+| #41 Anthropic response  | **Real** (paid CLI call) | Live endpoint works; parser matches the real shape |
+| #42 Insufficient credits (live, test account) — re-run 2026-11-28 | **Real** | Live server → DeepSpace proxy refusal → user-facing message + dashboard link |
+|  (8 tests) | **Mocked** integration boundary (, record store); real action, analytics, data | Call order; cutoff skips Coinbase and bounds Exa dates; undated/post-cutoff sources dropped; invalid citations removed; insufficient credits stops the flow; Exa failure degrades; bad AI JSON refused; cache avoids paid calls; daily cap; invalid params |
+|  "renders a report from a mocked action response" (live site) | **Mocked** action response in the browser | Report, citations, skipped-BTC note and dropped-citation note render |
+|  (7 tests) | Pure functions | Billing guard, evidence filter, citation validation, parsers |
+
+**Unverified:** a real  call (request accepted with our date filters and ; real result quality), and a real full report through the deployed action (all three calls together, real latency and cost). The 500 free-tier credits (~US) would cover this; running it is the applicant's decision.
