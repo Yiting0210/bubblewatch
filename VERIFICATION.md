@@ -138,3 +138,16 @@ Findings from real runs: duplicate verified events in the model input (fixed: de
 | 55 | AI action still gated (live) | POST `/api/actions/aiResearchReport` without token | 401 |
 | 56 | Analytics unchanged (live) | 7 saved responses vs baseline (excluding `csvUrl`, `retrievedAt`) | 7/7 identical |
 | 57 | Live E2E | Playwright `research` + `ai-credits` with BW_BASE_URL | 4 passed |
+
+## Update: P1 #4–#6 AI quota fix (PR #8, merged a59b739, deployed 2026-11-29)
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 58 | Mocked regression tests | `src/actions/ai-research-action.test.ts` (5 new); old code swapped in | 13 pass on the fix; the #4, #5, #6 tests **fail on the old code** |
+| 59 | Suite / typecheck / lint / build | `npx vitest run`; `tsc`; `eslint`; `npm run build` | 69 passed; clean |
+| 60 | Local runtime, real RecordRoom (test account, no credits) | 7 concurrent `aiResearchReport` calls, then 1 more | 5 × `insufficient_credits` (slot reserved, then released) + 2 × `daily_limit`; next call reserved again |
+| 61 | **Production** runtime, same check | same, against https://bubblewatch.app.space | 5 × `insufficient_credits` + 2 × `daily_limit`; next call reserved again → `uniqueOn` active on the existing production `aiUsage` table; release works |
+| 62 | Gates still closed (live) | `curl` action without token; proxy `openai/chat-completion` | 401; 404 |
+| 63 | Analytics unchanged (live) | 7 saved responses vs baseline | 7/7 identical |
+| 64 | Live E2E | Playwright `research` + `ai-credits` | 4 passed |
+| 65 | No owner charges | `npx deepspace app usage --json` | integration spend unchanged at US$0.0869; credits 491.27 → 491.25 (≈US$0.0002, not integration spend — platform usage) |
