@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { integrations } from '../integrations'
-import { extractText, filterEvidence, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
+import { extractText, filterEvidence, metricsForModel, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
 
 describe('billing guard', () => {
   it('the shipped config bills coinbase, exa and anthropic to the caller', () => {
@@ -43,6 +43,19 @@ describe('validateReport', () => {
   })
   it('returns null for non-JSON output', () => {
     expect(validateReport('no json here', 3)).toBeNull()
+  })
+})
+
+describe('metricsForModel', () => {
+  it('sends each verified event once even when it falls in several episode windows', () => {
+    const ev = { id: 'fed-1', eventDate: '2020-03-15', title: 'Cut' }
+    const a = {
+      series: { label: 'X' }, coverage: { lastDate: '2026-01-01', cutoff: null },
+      target: { id: 't', kind: 'confirmed', status: 'open', peakDate: '', lowDate: '', peakToLowLoss: 0.3, currentLoss: 0.1 },
+      lines: [], similarity: { results: [] },
+      events: [{ ...ev, episodeId: 'a' }, { ...ev, episodeId: 'b' }],
+    } as unknown as Parameters<typeof metricsForModel>[0]
+    expect(metricsForModel(a).verifiedEventsInWindow).toEqual([{ date: '2020-03-15', title: 'Cut' }])
   })
 })
 

@@ -118,7 +118,8 @@ export function metricsForModel(a: Analysis) {
       .filter((s) => s.eligible)
       .slice(0, 5)
       .map((s) => ({ episode: s.label, score: +s.score!.toFixed(1), horizonSessions: s.horizon })),
-    verifiedEventsInWindow: a.events.map((e) => ({ date: e.eventDate, title: e.title })),
+    // Events are listed once per episode window; the model saw them as duplicates in a real run.
+    verifiedEventsInWindow: [...new Map(a.events.map((e) => [e.id, { date: e.eventDate, title: e.title }])).values()],
   }
 }
 
