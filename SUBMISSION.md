@@ -1,7 +1,7 @@
 # BubbleWatch — submission draft
 
 - **Live URL:** https://bubblewatch.app.space (dashboard at /home)
-- **Repository:** DeepSpace cloud repo for app `bubblewatch` (app_01M8JK5VYYWZYWMXYRNJ4PFFZ0). _Applicant: add a reviewer-accessible link or export if the portal needs one._
+- **Repository:** https://github.com/Yiting0210/bubblewatch (review copy; currently **private** — make it public or add reviewers before submitting). Source of record: DeepSpace cloud repo for app `bubblewatch` (app_01M8JK5VYYWZYWMXYRNJ4PFFZ0).
 
 ## What was built
 A full-stack market-cycle research app on DeepSpace. Visitors pick an index (NASDAQ Composite 1971–2026 by default, S&P 500 2016–2026, Nikkei 225 1949–2026; daily closes via FRED) and a target drawdown episode, compare up to 7 other episodes on a chart normalized to the peak and aligned by trading session, and change cutoff date, pre/post windows and rally threshold. The worker computes everything with deterministic, unit-tested rules: peak-to-recovery episodes with a 20% confirmation threshold, custom severity bands, MDD, durations, volatility, threshold rallies and a horizon-matched price-similarity score with each component shown. The dashboard also lists 12 source-verified Fed/BOJ events that fall inside the displayed windows. Signed-in users can save, restore, rename and delete private research configurations.
