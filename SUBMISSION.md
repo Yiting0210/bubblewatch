@@ -4,9 +4,9 @@
 - **Repository:** DeepSpace cloud repo for app `bubblewatch` (app_01M8JK5VYYWZYWMXYRNJ4PFFZ0). _Applicant: add a reviewer-accessible link or export if the portal needs one._
 
 ## What was built
-A full-stack market-cycle research app on DeepSpace. Visitors pick a target drawdown episode in the Nikkei 225 (daily closes 1949-05-16 → 2026-11-27, FRED), compare up to 7 other episodes on a chart normalized to the peak and aligned by trading session, and change cutoff date, pre/post windows and rally threshold. The worker computes everything with deterministic, unit-tested rules: peak-to-recovery episodes with a 20% confirmation threshold, custom severity bands, MDD, durations, volatility, threshold rallies and a horizon-matched price-similarity score with each component shown. The dashboard also lists 12 source-verified Fed/BOJ events that fall inside the displayed windows. Signed-in users can save, restore, rename and delete private research configurations.
+A full-stack market-cycle research app on DeepSpace. Visitors pick an index (NASDAQ Composite 1971–2026 by default, S&P 500 2016–2026, Nikkei 225 1949–2026; daily closes via FRED) and a target drawdown episode, compare up to 7 other episodes on a chart normalized to the peak and aligned by trading session, and change cutoff date, pre/post windows and rally threshold. The worker computes everything with deterministic, unit-tested rules: peak-to-recovery episodes with a 20% confirmation threshold, custom severity bands, MDD, durations, volatility, threshold rallies and a horizon-matched price-similarity score with each component shown. The dashboard also lists 12 source-verified Fed/BOJ events that fall inside the displayed windows. Signed-in users can save, restore, rename and delete private research configurations.
 
-The data includes an open 2026 episode (peak 2026-06-25, 22.0% peak-to-low at 2026-11-20, 18.9% below peak on 2026-11-27). It is shown as open; the low is not called a bottom.
+As of 2026-11-27 the NASDAQ and S&P 500 have no confirmed 2026 bear market (pullbacks of 12.6% and 8.1% from 2026-10-06 peaks); the Nikkei has an open 2026 episode (peak 2026-06-25, 22.0% to the 2026-11-20 low). Open episodes are labelled open; lows are not called bottoms.
 
 ## DeepSpace integrations
 - Official scaffold (Vite + React + Hono worker on Cloudflare Workers), `deepspace deploy`, logs used for debugging.
@@ -15,7 +15,7 @@ The data includes an open 2026 episode (peak 2026-06-25, 22.0% peak-to-low at 20
 - Custom Hono routes for the public analytics API.
 
 ## Main tradeoff
-Correct, licensed data and verifiable analytics over breadth. Only one index ships, because the US indices on FRED require pre-approval. FRED rejects requests from Workers, so the app uses a dated build-time snapshot bundled into the worker (never committed to Git) instead of a live feed. Episode detection is peak-to-recovery, so nested bear markets merge (Nikkei 1989–2024 is one episode). This is disclosed in the UI and README.
+Verifiable analytics and honest licensing over breadth. NASDAQ and S&P 500 data on FRED is "pre-approval required"; they are shown under FRED's non-commercial educational allowance (applicant decision), with attribution and no download. SOX is not included: no licensed free source. FRED blocks requests from Workers, so a dated build-time snapshot is bundled into the worker (not in Git). Peak-to-recovery detection merges nested bear markets (NASDAQ 2000–2015 contains 2008), disclosed in the UI and README.
 
 ## What the coding agent did
 Claude Code read the spec and the DeepSpace skill/docs, then did the following:
@@ -28,7 +28,7 @@ Claude Code read the spec and the DeepSpace skill/docs, then did the following:
 _(left blank — to be completed by the applicant)_
 
 ## Unfinished / known limitations
-- One index; no China/Korea/US indices, macro overlays, event-return analysis or AI summary.
+- Three indices; S&P 500 only from 2016 (FRED limit); no SOX, China or Korea indices, macro overlays, event-return analysis or AI summary.
 - Nested bear markets are merged; no vintage-aware macro data; price index, not total return.
 - Data refreshes only when the app is rebuilt and redeployed (`npm run build` fetches a new snapshot).
 - The saved `config` JSON has no server-side shape check (the platform's `maxLength` cannot apply to JSON columns); `/api/analyze` re-validates it when restored.

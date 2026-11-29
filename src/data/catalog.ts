@@ -13,6 +13,7 @@
  *    educational or personal use". Used here on that basis by the applicant's
  *    decision (non-commercial assessment/research demo); any other use needs
  *    a Nasdaq license.
+ *  - SP500: same tag and allowance as NASDAQCOM; FRED only carries ~10 years.
  *  - NIKKEI225: "Copyrighted: Citation required" — display with attribution.
  */
 
@@ -20,11 +21,14 @@ import { parseFredCsv } from '../analytics/series'
 import type { Observation } from '../analytics/types'
 import nasdaqCsv from '../../data/NASDAQCOM.csv?raw'
 import nasdaqMeta from '../../data/NASDAQCOM.meta.json'
+import sp500Csv from '../../data/SP500.csv?raw'
+import sp500Meta from '../../data/SP500.meta.json'
 import nikkeiCsv from '../../data/NIKKEI225.csv?raw'
 import nikkeiMeta from '../../data/NIKKEI225.meta.json'
 
 const SNAPSHOTS: Record<string, { csv: string; retrievedAt: string }> = {
   NASDAQCOM: { csv: nasdaqCsv, retrievedAt: nasdaqMeta.retrievedAt },
+  SP500: { csv: sp500Csv, retrievedAt: sp500Meta.retrievedAt },
   NIKKEI225: { csv: nikkeiCsv, retrievedAt: nikkeiMeta.retrievedAt },
 }
 
@@ -58,6 +62,21 @@ export const SERIES: SeriesMeta[] = [
     csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM',
     licenseNote:
       '© Nasdaq, Inc. FRED tag "Copyrighted: pre-approval required": without Nasdaq\'s permission, use is limited to non-commercial educational or personal use. Shown here for a non-commercial research/assessment demo only; no download is offered. Any other use requires a license from Nasdaq.',
+  },
+  {
+    id: 'SP500',
+    label: 'S&P 500 (FRED: last ~10 years only)',
+    country: 'United States',
+    kind: 'equity',
+    unit: 'Index (price level)',
+    frequency: 'daily',
+    priceBasis: 'Daily close, price index (not total return)',
+    sourceName: 'S&P Dow Jones Indices LLC, retrieved from FRED, Federal Reserve Bank of St. Louis',
+    sourceUrl: 'https://fred.stlouisfed.org/series/SP500',
+    sourceIdentifier: 'FRED:SP500',
+    csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500',
+    licenseNote:
+      '© S&P Dow Jones Indices LLC. FRED tag "Copyrighted: pre-approval required": without the owner’s permission, use is limited to non-commercial educational or personal use. FRED publishes only about the last 10 years, so earlier cycles (2000, 2008) are unavailable for this index. Shown for a non-commercial research/assessment demo only.',
   },
   {
     id: 'NIKKEI225',
