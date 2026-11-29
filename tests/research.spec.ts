@@ -81,26 +81,60 @@ test.describe('private research isolation', () => {
     const recordIdB = await itemB.getAttribute('data-record-id')
     await expect(b.page.getByTestId('saved-research-item').filter({ hasText: '__test-' + stamp + '__ A' })).toHaveCount(0)
 
-    // Find the frame B's client sent to create its own record and replay it as
-    // update/delete targeting A's recordId (direct protocol request, bypassing UI).
-    const createFrame = bFrames.sent.find((f) => f.includes(recordIdB!) && f.includes(nameB))
-    test.info().annotations.push({ type: 'create-frame', description: (createFrame ?? 'none').slice(0, 400) })
+    // B deletes its own record through the UI so we learn the delete message shape.
+    b.page.on('dialog', (d) => d.accept())
+    await itemB.getByRole('button', { name: 'Delete' }).click()
+    await expect(itemB).toHaveCount(0, { timeout: 20_000 })
+    const putFrame = bFrames.sent.find((f) => f.includes('"core.put"') && f.includes(recordIdB!))
+    const delFrame = bFrames.sent.find((f) => f.includes(recordIdB!) && !f.includes('"core.put"'))
+    expect(putFrame, 'captured B put frame').toBeTruthy()
+    expect(delFrame, 'captured B delete frame').toBeTruthy()
+    const putMsg = JSON.parse(putFrame!)
+    putMsg.payload = { ...putMsg.payload, recordId, data: { name: '__hacked__' } }
+    if ('requestId' in putMsg.payload) putMsg.payload.requestId = `forged-put-${stamp}`
+    const forgedPut = JSON.stringify(putMsg)
+    const delMsg = JSON.parse(delFrame!)
+    // Fresh requestId: the room de-duplicates resends, so reusing B's id would only replay B's own ack.
+    delMsg.payload = { ...delMsg.payload, recordId, requestId: `forged-del-${stamp}` }
+    const forgedDel = JSON.stringify(delMsg)
+    const wsUrl = bFrames.sockets.map((w) => w.url()).find((u) => u.includes('/ws/app:'))!
 
-    // A still sees the unchanged renamed record; B never received A's data.
+    // Direct protocol requests from B's browser with B's own session token.
+    const acks = await b.page.evaluate(
+      async ({ url, msgs }) => {
+        const ws = new WebSocket(url)
+        const got: string[] = []
+        ws.onmessage = (e) => got.push(String(e.data))
+        await new Promise((r) => (ws.onopen = r))
+        await new Promise((r) => setTimeout(r, 1500))
+        for (const m of msgs) ws.send(m)
+        await new Promise((r) => setTimeout(r, 4000))
+        ws.close()
+        return got.filter((g) => g.includes('records.ack') || g.includes('error'))
+      },
+      { url: wsUrl, msgs: [forgedPut, forgedDel] },
+    )
+    test.info().annotations.push({ type: 'forged-delete-frame', description: forgedDel.slice(0, 300) })
+    test.info().annotations.push({ type: 'forged-acks', description: acks.join(' || ').slice(0, 1000) })
+    expect(acks.length, 'server answered forged writes').toBeGreaterThan(0)
+    const putAck = acks.find((x) => x.includes(`forged-put-${stamp}`))
+    expect(putAck, 'forged update must be refused').toContain('"success":false')
+    const delAck = acks.find((x) => x.includes(`forged-del-${stamp}`))
+    expect(delAck, 'forged delete must be refused').toContain('"success":false')
+
+    // A's record is unchanged, and B never received A's data on any frame.
     await a.page.reload()
     await expect(a.page.getByTestId('saved-research-item').filter({ hasText: renamed })).toBeVisible({ timeout: 30_000 })
+    await expect(a.page.getByTestId('saved-research-item').filter({ hasText: '__hacked__' })).toHaveCount(0)
     const leaked = bFrames.received.filter((f) => f.includes(recordId!) || f.includes(`__test-${stamp}__ A`))
-    expect(leaked, 'B must not receive any frame containing A\'s record').toEqual([])
+    expect(leaked, "B must not receive any frame containing A's record").toEqual([])
 
     // Cleanup + delete flow
     a.page.on('dialog', (d) => d.accept())
-    b.page.on('dialog', (d) => d.accept())
     await a.page.getByTestId('saved-research-item').filter({ hasText: renamed }).getByRole('button', { name: 'Delete' }).click()
     await expect(a.page.getByTestId('saved-research-item').filter({ hasText: renamed })).toHaveCount(0, { timeout: 20_000 })
     await a.page.reload()
     await expect(a.page.getByRole('button', { name: 'Save current' })).toBeVisible({ timeout: 30_000 })
     await expect(a.page.getByTestId('saved-research-item').filter({ hasText: renamed })).toHaveCount(0)
-    await itemB.getByRole('button', { name: 'Delete' }).click()
-    await expect(itemB).toHaveCount(0, { timeout: 20_000 })
   })
 })
