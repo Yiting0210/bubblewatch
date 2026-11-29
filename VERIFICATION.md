@@ -126,3 +126,15 @@ Findings from real runs: duplicate verified events in the model input (fixed: de
 | # | Run | Result |
 |---|---|---|
 | 50 | Fix #3: query text without a date; window starts 30 days before the peak. Two real `exa/search` calls with the app's new body (approved, ~US$0.018) | A (NASDAQ 2026-10-06, latest): before = all sources dated 2026-10-05/06; after = 10 sources dated 2026-11-06 → 2026-11-25 (6 distinct dates) covering the decline (CNBC, AP, NPR, Reuters). B (NASDAQ 2021-11-19, cutoff 2022-10-31): before = all 2021-11-17/19; after = 10 sources 2022-01-05 → 2022-09-30 (8 distinct dates), all before the cutoff. Unit tests: no date in query text; window = peak−30d → cutoff. Full report not re-run (only the Exa request changed). Running total spend: US$0.0869, 491.27 credits left. |
+
+## Update: P0 security fix (PR #7, merged 20d880b, deployed 2026-11-29)
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 51 | Regression tests | `src/server/p0-surface.test.ts` (11 tests); swapped in the old route files | 11 pass on the fix; **9 fail on the old code** |
+| 52 | Unit suite / typecheck / lint / build | `npx vitest run`; `tsc`; `eslint`; `npm run build` | 64 passed; clean |
+| 53 | Integration proxy closed (live) | `curl` POST `/api/integrations/openai/chat-completion` (no auth), `fal/list-models` (fake bearer), `anthropic/chat-completion` (listed, not browser) | 404 "Integration not enabled for this app" ×3 — previously proxied on the owner's token for any signed-in user |
+| 54 | Unused routes closed (live) | `curl` `/api/files/x`, `/ws/canvas|presence|yjs|jobs|cron/x`, `/ws/other-room` (plain and WebSocket upgrade) | 404 for all; `/ws/app:<APP_ID>` upgrade → 101 |
+| 55 | AI action still gated (live) | POST `/api/actions/aiResearchReport` without token | 401 |
+| 56 | Analytics unchanged (live) | 7 saved responses vs baseline (excluding `csvUrl`, `retrievedAt`) | 7/7 identical |
+| 57 | Live E2E | Playwright `research` + `ai-credits` with BW_BASE_URL | 4 passed |
