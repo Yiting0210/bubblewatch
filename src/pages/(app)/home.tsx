@@ -11,7 +11,7 @@ import { NormalizedChart } from '../../components/research/NormalizedChart'
 import { SavedResearch } from '../../components/research/SavedResearch'
 import { AiResearchPanel } from '../../components/research/AiResearchPanel'
 import { CompareChips, ComparePicker } from '../../components/research/ComparePicker'
-import { EpisodeMetricsPanel, EventsPanel, MethodologyPanel, RallyPanel, severityTone, SimilarityPanel } from '../../components/research/panels'
+import { DrawdownProfilePanel, EpisodeMetricsPanel, EventsPanel, MethodologyPanel, RallyPanel, severityTone, SimilarityPanel } from '../../components/research/panels'
 import { Badge, buttonCls, gainPct, lossPct, Panel, primaryButtonCls, selectCls, Stat } from '../../components/research/ui'
 
 type EpisodeItem = EpisodesResponse['episodes'][number]
@@ -406,6 +406,8 @@ export default function Dashboard() {
             <EpisodeMetricsPanel data={result} />
             <RallyPanel data={result} />
           </div>
+
+          <DrawdownProfilePanel data={result} />
 
           {/* AI research (paid, user-billed, click-to-run) */}
           <AiResearchPanel params={params?.targetEpisodeId ? params : null} />
