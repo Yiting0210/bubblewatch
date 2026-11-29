@@ -177,6 +177,9 @@ export function RallyPanel({ data }: { data: AnalysisResponse }) {
               <th className={thR}>Size</th>
               <th className={thR}>Sessions</th>
               <th className={thR}>From peak</th>
+              <th className={thR} title="Fall from the previous high (episode peak or prior rally high) to this rally's low">Prior fall</th>
+              <th className={thR} title="Fall from this rally's high to the next low (confirmed rallies only)">Next fall</th>
+              <th className={th} title="Did a close below this rally's low come later in the episode?">New low?</th>
               <th className={th}>Status</th>
             </tr>
           </thead>
@@ -192,6 +195,11 @@ export function RallyPanel({ data }: { data: AnalysisResponse }) {
                 <td className={`${tdR} text-positive`}>{gainPct(x.amplitude)}</td>
                 <td className={tdR}>{x.durationSessions}</td>
                 <td className={tdR}>+{x.sessionsFromPeakToLow}</td>
+                <td className={`${tdR} text-negative`}>{lossPct(-x.precedingDecline)}</td>
+                <td className={`${tdR} text-negative`} title={x.nextLowDate ?? undefined}>
+                  {x.subsequentDecline === null ? '—' : lossPct(-x.subsequentDecline)}
+                </td>
+                <td className={td}>{x.newLowFollows === null ? <span className="text-muted-foreground">not yet</span> : x.newLowFollows ? 'yes' : 'no'}</td>
                 <td className={td}>
                   <Badge tone={x.status === 'confirmed' ? 'positive' : 'neutral'}>{x.status}</Badge>
                 </td>
@@ -200,6 +208,68 @@ export function RallyPanel({ data }: { data: AnalysisResponse }) {
           </tbody>
         </table>
       )}
+    </Panel>
+  )
+}
+
+/* ── Drawdown profile ─────────────────────────────────────────────── */
+
+export function DrawdownProfilePanel({ data }: { data: AnalysisResponse }) {
+  const levels = data.lines[0]?.profile.milestones.map((m) => m.level) ?? []
+  const windows = data.lines[0]?.profile.worstRolling.map((w) => w.sessions) ?? []
+  const bands = data.lines[0]?.profile.velocity ?? []
+  return (
+    <Panel title="Drawdown profile · how fast each decline unfolded" bodyClassName="overflow-x-auto">
+      <table className="w-full text-xs" data-testid="drawdown-profile">
+        <thead>
+          <tr>
+            <th className={th} rowSpan={2}>Peak</th>
+            <th className={`${th} text-center`} colSpan={levels.length}>Sessions to drawdown</th>
+            <th className={`${th} text-center`} colSpan={windows.length}>Worst rolling return</th>
+            <th className={`${th} text-center`} colSpan={bands.length}>Speed (pp per session)</th>
+          </tr>
+          <tr>
+            {levels.map((l) => <th key={l} className={thR}>−{Math.round(l * 100)}%</th>)}
+            {windows.map((n) => <th key={n} className={thR}>{n}d</th>)}
+            {bands.map((b) => <th key={b.to} className={thR}>{Math.round(b.from * 100)}–{Math.round(b.to * 100)}</th>)}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {data.lines.map((l, i) => (
+            <tr key={l.episodeId} className={l.isTarget ? 'bg-primary/5' : ''}>
+              <td className={td}>
+                <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: lineColor(i, l.isTarget) }} />
+                <span className="tabular-nums">{l.episode.peakDate}</span>
+                {l.isTarget && <span className="ml-1.5 text-primary">target</span>}
+              </td>
+              {l.profile.milestones.map((m) => (
+                <td key={m.level} className={tdR} title={m.date ? `${m.date} (${m.calendarDays} calendar days)` : 'not reached (as of data end)'}>
+                  {m.sessions ?? <span className="text-muted-foreground">—</span>}
+                </td>
+              ))}
+              {l.profile.worstRolling.map((w) => (
+                <td key={w.sessions} className={`${tdR} text-negative`} title={w.startDate ? `${w.startDate} → ${w.endDate}` : 'episode shorter than window'}>
+                  {w.return === null ? '—' : `${(w.return * 100).toFixed(1)}%`}
+                </td>
+              ))}
+              {l.profile.velocity.map((v, k) => {
+                const acc = k > 0 ? l.profile.acceleration[k - 1].ratio : null
+                return (
+                  <td key={v.to} className={tdR} title={acc === null ? undefined : `${acc.toFixed(2)}× the previous band's speed`}>
+                    {v.ppPerSession === null ? <span className="text-muted-foreground">—</span> : v.ppPerSession.toFixed(2)}
+                    {acc !== null && <span className={acc > 1 ? 'ml-0.5 text-negative' : 'ml-0.5 text-positive'}>{acc > 1 ? '↑' : '↓'}</span>}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="border-t border-border px-3 py-1.5 text-[10.5px] text-muted-foreground">
+        Sessions from the peak to the first close at or below each level (— = not reached as of the data end). Worst rolling return = worst change over any n
+        consecutive sessions inside the episode. Speed = drawdown percentage points per session inside each band; ↑/↓ = faster/slower than the previous band.
+        Definitions: docs/METRICS.md.
+      </p>
     </Panel>
   )
 }

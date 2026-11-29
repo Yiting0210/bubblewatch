@@ -88,6 +88,11 @@ export function NormalizedChart({ data }: { data: AnalysisResponse }) {
   }, [xMin, xMax])
 
   const targetEvents = data.events.filter((e) => e.episodeId === data.target.id)
+  const targetLine = data.lines.find((l) => l.isTarget)
+  // Rally bands for the target: low→high span, clipped to the visible window.
+  const rallyBands = (targetLine?.rallies ?? [])
+    .map((r) => ({ r, a: r.lowIndex - targetLine!.episode.peakIndex, b: r.highIndex - targetLine!.episode.peakIndex }))
+    .filter(({ a, b }) => b >= xMin && a <= xMax)
 
   function onMove(evt: React.MouseEvent<SVGSVGElement>) {
     const rect = evt.currentTarget.getBoundingClientRect()
@@ -167,6 +172,20 @@ export function NormalizedChart({ data }: { data: AnalysisResponse }) {
           )}
           <line x1={sx(0)} x2={sx(0)} y1={M.t} y2={H - M.b} stroke={TARGET_COLOR} strokeOpacity={0.5} />
           <text x={sx(0) + 5} y={M.t + 11} fontSize={10.5} fill={TARGET_COLOR}>Peak (T0)</text>
+
+          {rallyBands.map(({ r, a, b }) => (
+            <rect
+              key={`rb-${r.lowDate}`}
+              x={sx(Math.max(a, xMin))}
+              y={M.t}
+              width={Math.max(1, sx(Math.min(b, xMax)) - sx(Math.max(a, xMin)))}
+              height={H - M.t - M.b}
+              fill={r.status === 'confirmed' ? '#5BC6A2' : r.status === 'ongoing' ? '#6BA7FF' : '#92A1B5'}
+              fillOpacity={0.09}
+            >
+              <title>{`${r.status} rally ${r.lowDate} → ${r.highDate}: +${(r.amplitude * 100).toFixed(1)}% in ${r.durationSessions} sessions`}</title>
+            </rect>
+          ))}
 
           {/* historical first, target last so it draws on top */}
           {paths
@@ -258,6 +277,9 @@ export function NormalizedChart({ data }: { data: AnalysisResponse }) {
           </span>
         ))}
         <span className="ml-auto flex items-center gap-3 text-muted-foreground">
+          <span>
+            <span className="mr-1 inline-block h-2.5 w-3 rounded-sm bg-[#5BC6A2]/30 align-middle" />rally (target: confirmed / <span className="text-primary">ongoing</span> / terminal)
+          </span>
           <span>○ recovery</span>
           <span><span className="mr-1 inline-block h-2.5 w-1 rounded-sm bg-[#E7BC74] align-middle" />event</span>
           <span>hover or ←/→ to inspect</span>

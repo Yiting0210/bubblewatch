@@ -6,6 +6,8 @@
 import { z } from 'zod'
 import { alignEpisode, priceSimilarity, SIMILARITY_WEIGHTS, WINDOW_OPTIONS, MIN_HORIZON } from '../analytics/compare'
 import { detectEpisodes } from '../analytics/episodes'
+import { drawdownProfile } from '../analytics/drawdown'
+import { rallyContext } from '../analytics/rally-context'
 import { detectRallies, RALLY_THRESHOLDS, summarizeRallies } from '../analytics/rallies'
 import { applyCutoff, isIsoDate } from '../analytics/series'
 import type { Episode, Observation } from '../analytics/types'
@@ -110,14 +112,17 @@ export function analyze(loaded: LoadedSeries, req: AnalyzeRequest) {
   const lines = selected.map((e) => {
     const points = alignEpisode(obs, e, req.preSessions, req.postSessions)
     const rallies = detectRallies(obs, e, req.rallyThreshold)
+    const context = rallyContext(obs, e, rallies)
     return {
       episodeId: e.id,
       label: episodeLabel(e),
       isTarget: e.id === target.id,
       episode: e,
       recoveryOffset: e.recoveryIndex === null ? null : e.recoveryIndex - e.peakIndex,
-      rallies,
+      // Phase 1 fields are added next to the existing ones; nothing existing changes.
+      rallies: rallies.map((r, i) => ({ ...r, ...context[i] })),
       rallySummary: summarizeRallies(rallies),
+      profile: drawdownProfile(obs, e),
       points,
     }
   })
