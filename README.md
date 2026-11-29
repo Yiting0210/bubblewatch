@@ -15,6 +15,7 @@ cd app
 npm install
 npx deepspace auth login        # browser OAuth (GitHub/Google)
 npx deepspace dev start         # local worker + Vite
+npm run fetch-data              # download FRED snapshots into data/ (tests and dev need them; build does it automatically)
 npm run test:analytics          # analytics + API unit tests (npx vitest run = all)
 npx tsc --noEmit                # typecheck
 npm run build                   # production build
