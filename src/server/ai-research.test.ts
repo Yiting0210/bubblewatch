@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { integrations } from '../integrations'
-import { extractText, filterEvidence, metricsForModel, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
+import { evidenceQuery, evidenceWindow, extractText, filterEvidence, metricsForModel, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
 
 describe('billing guard', () => {
   it('the shipped config bills coinbase, exa and anthropic to the caller', () => {
@@ -43,6 +43,20 @@ describe('validateReport', () => {
   })
   it('returns null for non-JSON output', () => {
     expect(validateReport('no json here', 3)).toBeNull()
+  })
+})
+
+describe('evidence request (issue #3)', () => {
+  const a = {
+    series: { country: 'United States', label: 'NASDAQ Composite Index' },
+    coverage: { lastDate: '2022-10-31' },
+    target: { peakDate: '2021-11-19', endDate: '2022-10-31' },
+  } as unknown as Parameters<typeof evidenceWindow>[0]
+  it('query text carries no date (the window does the dating)', () => {
+    expect(evidenceQuery(a)).not.toMatch(/\d{4}-\d{2}-\d{2}/)
+  })
+  it('window starts 30 days before the peak and ends at the cutoff', () => {
+    expect(evidenceWindow(a)).toEqual({ start: '2021-10-20', end: '2022-10-31' })
   })
 })
 

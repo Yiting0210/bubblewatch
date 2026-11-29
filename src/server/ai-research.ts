@@ -24,16 +24,17 @@ export function nonUserBilled(config: Record<string, { billing: string } | undef
 
 const addDays = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 
-/** Evidence window: 180 days before the peak → the last date the analysis may see. */
+/** Evidence window: 30 days before the peak → the last date the analysis may see (covers the decline). */
 export function evidenceWindow(a: Analysis): { start: string; end: string } {
   const lastAllowed = a.coverage.lastDate // already cut at the cutoff
   const end = a.target.endDate < lastAllowed ? a.target.endDate : lastAllowed
-  return { start: addDays(a.target.peakDate, -180), end }
+  return { start: addDays(a.target.peakDate, -30), end }
 }
 
+/** No date in the text: the date filters bound results; a date here pulled every hit onto the peak day (issue #3). */
 export function evidenceQuery(a: Analysis): string {
   const region = a.series.country === 'Japan' ? 'Japan' : 'United States'
-  return `${region} monetary policy, interest rates, inflation and financial conditions affecting the ${a.series.label} around ${a.target.peakDate}`
+  return `${region} stock market sell-off: central bank policy, interest rates, inflation and financial conditions affecting the ${a.series.label}`
 }
 
 export interface EvidenceItem {
