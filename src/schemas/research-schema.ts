@@ -26,7 +26,8 @@ export const researchSchema: CollectionSchema = {
   columns: [
     { name: 'name', storage: 'text', interpretation: 'plain', required: true, maxLength: RESEARCH_NAME_MAX },
     // JSON of ResearchConfig (seriesId, targetEpisodeId, episodeIds, cutoff, windows, threshold).
-    { name: 'config', storage: 'text', interpretation: { kind: 'json' }, required: true, maxLength: 4000 },
+    // maxLength is not applied: the platform checks it against the raw value, and a JSON column holds an object.
+    { name: 'config', storage: 'text', interpretation: { kind: 'json' }, required: true },
   ],
   permissions: {
     '*': closed,
