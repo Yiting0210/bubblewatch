@@ -26,5 +26,9 @@ export const integrations: Record<
 > = {
   google: { billing: 'user' },
   composio: { billing: 'user' },
-  // openai: { billing: 'developer', anonymous: true },
+  // AI research report: every paid call is billed to the signed-in caller's own DeepSpace credits.
+  // The aiResearchReport action refuses to run if any of these is not 'user' (no silent owner billing).
+  coinbase: { billing: 'user' },
+  exa: { billing: 'user' },
+  anthropic: { billing: 'user' },
 }

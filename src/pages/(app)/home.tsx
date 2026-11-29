@@ -9,6 +9,7 @@ import { api, num } from '../../lib/api'
 import type { AnalysisParams, AnalysisResponse, EpisodesResponse, SeriesResponse } from '../../lib/api'
 import { NormalizedChart } from '../../components/research/NormalizedChart'
 import { SavedResearch } from '../../components/research/SavedResearch'
+import { AiResearchPanel } from '../../components/research/AiResearchPanel'
 import { CompareChips, ComparePicker } from '../../components/research/ComparePicker'
 import { EpisodeMetricsPanel, EventsPanel, MethodologyPanel, RallyPanel, severityTone, SimilarityPanel } from '../../components/research/panels'
 import { Badge, buttonCls, gainPct, lossPct, Panel, primaryButtonCls, selectCls, Stat } from '../../components/research/ui'
@@ -405,6 +406,9 @@ export default function Dashboard() {
             <EpisodeMetricsPanel data={result} />
             <RallyPanel data={result} />
           </div>
+
+          {/* AI research (paid, user-billed, click-to-run) */}
+          <AiResearchPanel params={params?.targetEpisodeId ? params : null} />
 
           {/* Events + saved research */}
           <div className="grid items-start gap-3 lg:grid-cols-2">

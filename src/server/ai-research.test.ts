@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest'
+import { integrations } from '../integrations'
+import { extractText, filterEvidence, nonUserBilled, parseBtcUsd, validateReport } from './ai-research'
+
+describe('billing guard', () => {
+  it('the shipped config bills coinbase, exa and anthropic to the caller', () => {
+    expect(nonUserBilled(integrations)).toEqual([])
+  })
+  it('flags a missing or developer-billed integration (no silent owner billing)', () => {
+    expect(nonUserBilled({ coinbase: { billing: 'user' }, exa: { billing: 'developer' } })).toEqual(['exa', 'anthropic'])
+  })
+})
+
+describe('filterEvidence respects the cutoff window', () => {
+  const window = { start: '2026-01-01', end: '2026-06-30' }
+  const results = [
+    { title: 'In window', url: 'https://a.example/1', publishedDate: '2026-03-01T10:00:00.000Z', highlights: ['Rates rose.'] },
+    { title: 'After cutoff', url: 'https://a.example/2', publishedDate: '2026-07-01T00:00:00.000Z' },
+    { title: 'Before window', url: 'https://a.example/3', publishedDate: '2025-12-31' },
+    { title: 'No date', url: 'https://a.example/4', publishedDate: null },
+    { title: 'Bad url', url: 'javascript:alert(1)', publishedDate: '2026-02-01' },
+  ]
+  it('keeps only dated http(s) results inside the window, numbered from 1', () => {
+    const ev = filterEvidence(results, window)
+    expect(ev.map((e) => e.title)).toEqual(['In window'])
+    expect(ev[0]).toMatchObject({ n: 1, publishedDate: '2026-03-01', snippet: 'Rates rose.' })
+  })
+  it('non-array input gives no evidence', () => {
+    expect(filterEvidence(undefined, window)).toEqual([])
+  })
+})
+
+describe('validateReport', () => {
+  it('drops citations that point outside the retrieved evidence', () => {
+    const text = 'Here: {"headline":"H","summary":"S","historicalComparison":["a"],"supportingEvidence":[{"point":"p","sources":[1,2,9,0,"x"]}],"contraryEvidence":[],"unknowns":["u"]}'
+    const r = validateReport(text, 2)!
+    expect(r.supportingEvidence[0].sources).toEqual([1, 2])
+    expect(r.droppedCitations).toBe(3)
+  })
+  it('returns null for non-JSON output', () => {
+    expect(validateReport('no json here', 3)).toBeNull()
+  })
+})
+
+describe('response parsing', () => {
+  it('reads Anthropic and OpenAI style text', () => {
+    expect(extractText({ content: [{ type: 'text', text: '{"a":1}' }] })).toBe('{"a":1}')
+    expect(extractText({ choices: [{ message: { content: 'hi' } }] })).toBe('hi')
+    expect(extractText(null)).toBe('')
+  })
+  it('reads a USD price only from known fields', () => {
+    expect(parseBtcUsd({ price: '91234.5' })).toBe(91234.5)
+    expect(parseBtcUsd({ data: { amount: '90000' } })).toBe(90000)
+    expect(parseBtcUsd({ foo: 1 })).toBeNull()
+    expect(parseBtcUsd({ price: '-5' })).toBeNull()
+  })
+})
