@@ -1,15 +1,25 @@
 /**
  * Series catalog and FRED data adapter (worker side).
  *
- * Prices are fetched at runtime from FRED's public CSV endpoint and cached in
- * the worker isolate; nothing is committed to the repository. NIKKEI225 is
- * tagged "Copyrighted: Citation required" on FRED, which permits display with
- * attribution to FRED and Nikkei Inc. Series tagged "pre-approval required"
- * (NASDAQCOM, SP500, DJIA, NASDAQ100) are intentionally NOT used.
+ * Prices come from a dated FRED snapshot taken at build time by
+ * scripts/fetch-data.mjs into ./data (gitignored — never committed). The CSV is
+ * imported into the worker bundle only, so it is not served as a public file.
+ * (FRED answered live requests from Cloudflare Workers with HTTP 520, so the
+ * runtime fetch path was replaced by this snapshot.)
+ *
+ * NIKKEI225 is tagged "Copyrighted: Citation required" on FRED, which permits
+ * display with attribution to FRED and Nikkei Inc. Series tagged
+ * "pre-approval required" (NASDAQCOM, SP500, DJIA, NASDAQ100) are NOT used.
  */
 
 import { parseFredCsv } from '../analytics/series'
 import type { Observation } from '../analytics/types'
+import nikkeiCsv from '../../data/NIKKEI225.csv?raw'
+import nikkeiMeta from '../../data/NIKKEI225.meta.json'
+
+const SNAPSHOTS: Record<string, { csv: string; retrievedAt: string }> = {
+  NIKKEI225: { csv: nikkeiCsv, retrievedAt: nikkeiMeta.retrievedAt },
+}
 
 export interface SeriesMeta {
   id: string
@@ -53,8 +63,7 @@ export interface LoadedSeries {
   retrievedAt: string
 }
 
-const TTL_MS = 6 * 60 * 60 * 1000
-const cache = new Map<string, { at: number; data: LoadedSeries }>()
+const cache = new Map<string, LoadedSeries>()
 
 export function findSeries(id: string): SeriesMeta | undefined {
   return SERIES.find((s) => s.id === id)
@@ -62,16 +71,13 @@ export function findSeries(id: string): SeriesMeta | undefined {
 
 export async function loadSeries(meta: SeriesMeta): Promise<LoadedSeries> {
   const hit = cache.get(meta.id)
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.data
-  const res = await fetch(meta.csvUrl, {
-    headers: { Accept: 'text/csv,text/plain,*/*', 'User-Agent': 'BubbleWatch-research/0.1 (non-commercial)' },
-  })
-  if (!res.ok) throw new Error(`Source returned HTTP ${res.status} ${res.headers.get('server') ?? ''}`)
-  const text = await res.text()
-  if (!text.startsWith('observation_date,')) throw new Error('Unexpected source format')
-  const parsed = parseFredCsv(text)
-  if (parsed.observations.length < 1000) throw new Error('Source returned too few observations')
-  const data: LoadedSeries = { meta, ...parsed, retrievedAt: new Date().toISOString() }
-  cache.set(meta.id, { at: Date.now(), data })
+  if (hit) return hit
+  const snap = SNAPSHOTS[meta.id]
+  if (!snap) throw new Error('No data snapshot bundled for this series')
+  if (!snap.csv.startsWith('observation_date,')) throw new Error('Unexpected source format')
+  const parsed = parseFredCsv(snap.csv)
+  if (parsed.observations.length < 1000) throw new Error('Snapshot has too few observations')
+  const data: LoadedSeries = { meta, ...parsed, retrievedAt: snap.retrievedAt }
+  cache.set(meta.id, data)
   return data
 }
