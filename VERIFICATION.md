@@ -51,3 +51,18 @@ All entries below were actually run by the coding agent (Claude Code) on 2026-11
 | 22 | Live `/api/episodes` per index | `curl` | NASDAQCOM 1971-02-05→2026-11-27, 13 episodes (incl. 2000-03-10 −77.9%, recovered 2015-04-23), latest pullback from 2026-10-06 at −12.6%; SP500 2016-11-28→2026-11-25, 2 episodes (2020, 2022), pullback −8.1%; NIKKEI225 unchanged (12) |
 | 23 | Live `/api/analyze` NASDAQ pullback vs 2000 & 2021 | `curl` | 200; 13 eligible similarity candidates; Fed events 2001-01-03 and 2022-03-16 mapped |
 | 24 | Unit tests / E2E on live URL | `npx vitest run`; Playwright `research` with BW_BASE_URL | 30 passed; 2 passed (guest default now NASDAQ from 1971-02-05) |
+
+## Update: UI polish (presentation only)
+
+Files changed: `index.html`, `src/styles.css`, `src/themes.css`, `src/themes.ts`, `src/components/Navigation.tsx`, `src/pages/(app)/home.tsx`, `src/components/research/{NormalizedChart,SavedResearch}.tsx`, new `src/components/research/{ui,panels,ComparePicker}.tsx`, `tests/research.spec.ts` (KPI label "Max loss"). No changes under `src/server`, `src/analytics`, `src/data`, `src/schemas`, `worker.ts`.
+
+| # | Check | Command / method | Result |
+|---|---|---|---|
+| 25 | Typecheck / lint / unit tests / build | `npx tsc --noEmit`; `npx eslint .`; `npx vitest run`; `npm run build` | pass; 0 lint errors; 30 passed |
+| 26 | Analytics unchanged | 4 `/api/analyze` + 3 `/api/episodes` responses saved from the live app before the change, re-fetched after deploy, compared byte-for-byte (excluding `retrievedAt`) | 7/7 identical |
+| 27 | Live E2E | Playwright `research` with BW_BASE_URL | 2 passed (guest, save/reload/rename/delete, forged write denial, logout) |
+| 28 | Layout | local preview at 1440px and 440px | 1440: chart 947px / similarity 415px (≈70/30), no page overflow; 440: panels stack, no page overflow |
+| 29 | Comparison picker (live) | open picker, search "2000", select | only 2000-03-10 listed; chip, chart legend and ranking toggle update |
+| 30 | Chart keyboard (live) | focus chart, ArrowRight | tooltip shows session, dates, closes, % vs peak for every line |
+
+Unresolved: none blocking. Wide tables (episode metrics, rallies) scroll inside their panel on narrow screens by design.
