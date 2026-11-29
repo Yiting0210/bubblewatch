@@ -136,5 +136,13 @@ test.describe('private research isolation', () => {
     await a.page.reload()
     await expect(a.page.getByRole('button', { name: 'Save current' })).toBeVisible({ timeout: 30_000 })
     await expect(a.page.getByTestId('saved-research-item').filter({ hasText: renamed })).toHaveCount(0)
+
+    // Logout: private list disappears, guest analysis keeps working.
+    await a.page.getByRole('button', { name: 'Account menu' }).click()
+    await a.page.getByRole('menuitem', { name: /sign out/i }).click()
+    await expect(a.page.getByTestId('nav-sign-in-button')).toBeVisible({ timeout: 30_000 })
+    await a.page.goto('/home')
+    await expect(a.page.getByText('Sign in to save private research')).toBeVisible({ timeout: 30_000 })
+    await expect(a.page.getByTestId('kpis')).toBeVisible({ timeout: 30_000 })
   })
 })

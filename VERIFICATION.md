@@ -19,10 +19,19 @@ All entries below were actually run by the coding agent (Claude Code) on 2026-11
 | 11 | Validation (live) | `curl` bad window / unknown episode / unknown series / non-JSON / extra `ownerId` key / bad cutoff / unknown route | 400 / 404 / 404 / 400 / 400 / 400 / 404 JSON errors |
 | 12 | Live UI (browser) | in-app browser on /home | KPIs, chart, episode table, similarity, rallies, events with source links, methods/limitations render; no console errors; changing target to 1989-12-29 and threshold to 20% updates KPIs (16 confirmed rallies) and rally table (17 rows incl. terminal) — matches API |
 | 13 | Event source URLs | `curl` + `pdftotext` of each official page/PDF | all 12 return 200 and state the recorded decision/date |
+| 14 | E2E against the **deployed** app (2 DeepSpace test accounts) | `BW_BASE_URL=https://bubblewatch.app.space DEEPSPACE_TEST_BROWSER_EXECUTABLE_PATH=<chrome.exe> npx playwright test -c tests/playwright.config.ts research` | **2 passed** (guest dashboard; private research flow) |
+| 15 | Private research CRUD (in #14) | A saves → visible; page reload → still there; rename → new name shown; delete → gone after reload | pass |
+| 16 | Read isolation (in #14) | every WebSocket frame B's browser received was scanned for A's recordId/name | none found |
+| 17 | Direct-request write isolation (in #14) | from B's browser, raw WebSocket with B's own session: `core.put` and `core.delete` on A's recordId (fresh requestIds) | server acks `UPDATE DENIED: role=member, collection=research` and `DELETE DENIED: role=member, collection=research`; A's record unchanged after reload |
+| 18 | Logout + guest access (in #14) | Account menu → Sign out → /home | sign-in prompt shown in Saved research; KPIs still render |
+| 19 | Server-side field validation | observed during debugging: a write violating column `maxLength` is refused on the ack (`Field 'config' must be text of at most 4000 characters`) | confirms schema checks run server-side |
 
 ## Bugs found during verification
 
 - FRED returns HTTP 520 to requests from the deployed Cloudflare Worker (logged: `series load failed NIKKEI225 Error: Source returned HTTP 520`), although the same URL works locally. Fix: dated build-time snapshot (`scripts/fetch-data.mjs`, gitignored `data/`) bundled into the worker only.
+- Saving failed on the live app: `maxLength` on the JSON `config` column is checked against the raw value, which is an object, so every save was refused. Fixed by removing `maxLength` from that column (name keeps its 80-char limit).
+- An early version of the isolation test reused B's `requestId` in the forged delete and got `success:true`. That was the room's de-duplicated ack of B's own earlier delete, not a cross-account delete (A's record survived). With fresh requestIds the server answers `DELETE DENIED`.
+- `npx deepspace test run` fails on this Windows machine (it looks for `node_modules/npm/bin/npx-cli.js`); Playwright was run directly instead with the scaffold config and the system Chrome.
 - First `npm install` was killed by a tool timeout and left `node_modules/cloudflare` incomplete (build error `Cannot find module './top/top.js'`); fixed by reinstalling that package.
 
 ## Applicant verification (to be completed by the applicant — not filled by the agent)
