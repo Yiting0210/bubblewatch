@@ -84,8 +84,9 @@ export default function Dashboard() {
           if (p.targetEpisodeId && ids.has(p.targetEpisodeId)) {
             return { ...p, episodeIds: p.episodeIds.filter((id) => ids.has(id)) }
           }
-          const target = list.at(-1)?.id ?? ep.latestPullback?.id ?? ''
-          const comps = list.slice(-3, -1).map((e) => e.id)
+          // Latest situation first: the unconfirmed pullback if no episode is open, else the latest episode.
+          const target = ep.latestPullback?.id ?? list.at(-1)?.id ?? ''
+          const comps = (ep.latestPullback ? list.slice(-2) : list.slice(-3, -1)).map((e) => e.id)
           return { ...p, targetEpisodeId: target, episodeIds: comps }
         })
       })

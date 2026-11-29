@@ -29,7 +29,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC cuts federal funds target by 50 bp to 6%',
     description: 'Unscheduled FOMC action lowering the federal funds rate target by 50 basis points to 6 percent.',
     sourceUrl: 'https://www.federalreserve.gov/boarddocs/press/general/2001/20010103/',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'fed-2008-09-14',
@@ -40,7 +40,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'Federal Reserve expands liquidity facilities',
     description: 'Federal Reserve Board announces several initiatives to provide additional support to financial markets, including enhancements to existing liquidity facilities.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20080914a.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'fed-2008-12-16',
@@ -51,7 +51,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC sets federal funds target range at 0 to 1/4%',
     description: 'The FOMC establishes a target range for the federal funds rate of 0 to 1/4 percent.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20081216b.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'boj-2013-04-04',
@@ -84,7 +84,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC cuts target range by 1/2 point to 1–1¼%',
     description: 'Intermeeting FOMC cut of the federal funds target range by 1/2 percentage point to 1 to 1-1/4 percent.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20200303a.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'fed-2020-03-15',
@@ -95,7 +95,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC lowers target range to 0 to 1/4%',
     description: 'The FOMC lowers the federal funds target range to 0 to 1/4 percent.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'fed-2022-03-16',
@@ -106,7 +106,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC raises target range to 1/4 to 1/2%',
     description: 'First increase of the tightening cycle: the FOMC raises the federal funds target range to 1/4 to 1/2 percent.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20220316a.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'boj-2024-03-19',
@@ -139,7 +139,7 @@ export const MACRO_EVENTS: MacroEvent[] = [
     title: 'FOMC cuts target range by 1/2 point to 4¾–5%',
     description: 'The FOMC lowers the federal funds target range by 1/2 percentage point to 4-3/4 to 5 percent.',
     sourceUrl: 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20240918a.htm',
-    relatedMarkets: ['NIKKEI225'],
+    relatedMarkets: ['NASDAQCOM', 'NIKKEI225'],
   },
   {
     id: 'boj-2025-01-24',

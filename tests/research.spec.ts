@@ -15,7 +15,7 @@ import { test, expect, loadAllTestAccounts } from 'deepspace/testing'
 test('guest sees computed real-data dashboard without signing in', async ({ page }) => {
   await page.goto('/home')
   await expect(page.getByTestId('kpis')).toContainText('Peak-to-observed-low loss', { timeout: 30_000 })
-  await expect(page.getByTestId('freshness')).toContainText('1949-05-16')
+  await expect(page.getByTestId('freshness')).toContainText('1971-02-05')
   await expect(page.getByTestId('similarity')).toContainText('Peak ')
   await expect(page.getByText('Sign in to save private research')).toBeVisible()
   await expect(page.locator('[data-testid="auth-overlay"]')).toHaveCount(0)

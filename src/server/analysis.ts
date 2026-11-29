@@ -47,7 +47,7 @@ export const analyzeSchema = z
 export type AnalyzeRequest = z.infer<typeof analyzeSchema>
 
 export const LIMITATIONS = [
-  'Peak-to-recovery detection: an episode keeps its original peak until a close regains it, so nested bear markets inside an unrecovered decline are merged (e.g. Nikkei 1989–2024).',
+  'Peak-to-recovery detection: an episode keeps its original peak until a close regains it, so nested bear markets inside an unrecovered decline are merged (e.g. NASDAQ 2000–2015 contains 2008; Nikkei 1989–2024 contains 2000 and 2008).',
   'An open episode\'s lowest observed close is not a proven final bottom.',
   'Daily closing prices only (price index, not total return); intraday extremes are ignored.',
   'Severity bands are custom research thresholds, not universal definitions.',

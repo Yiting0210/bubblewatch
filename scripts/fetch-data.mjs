@@ -6,7 +6,7 @@
 // accepting requests from Cloudflare Workers at runtime.
 import { mkdirSync, writeFileSync } from 'node:fs'
 
-const SERIES = ['NIKKEI225']
+const SERIES = ['NASDAQCOM', 'NIKKEI225']
 mkdirSync(new URL('../data/', import.meta.url), { recursive: true })
 for (const id of SERIES) {
   const url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${id}`

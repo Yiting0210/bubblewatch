@@ -7,17 +7,24 @@
  * (FRED answered live requests from Cloudflare Workers with HTTP 520, so the
  * runtime fetch path was replaced by this snapshot.)
  *
- * NIKKEI225 is tagged "Copyrighted: Citation required" on FRED, which permits
- * display with attribution to FRED and Nikkei Inc. Series tagged
- * "pre-approval required" (NASDAQCOM, SP500, DJIA, NASDAQ100) are NOT used.
+ * Licensing (FRED legal page, checked 2026-11-28):
+ *  - NASDAQCOM: "Copyrighted: Pre-approval required". Without the copyright
+ *    holder's written permission it "may only be used for non-commercial
+ *    educational or personal use". Used here on that basis by the applicant's
+ *    decision (non-commercial assessment/research demo); any other use needs
+ *    a Nasdaq license.
+ *  - NIKKEI225: "Copyrighted: Citation required" — display with attribution.
  */
 
 import { parseFredCsv } from '../analytics/series'
 import type { Observation } from '../analytics/types'
+import nasdaqCsv from '../../data/NASDAQCOM.csv?raw'
+import nasdaqMeta from '../../data/NASDAQCOM.meta.json'
 import nikkeiCsv from '../../data/NIKKEI225.csv?raw'
 import nikkeiMeta from '../../data/NIKKEI225.meta.json'
 
 const SNAPSHOTS: Record<string, { csv: string; retrievedAt: string }> = {
+  NASDAQCOM: { csv: nasdaqCsv, retrievedAt: nasdaqMeta.retrievedAt },
   NIKKEI225: { csv: nikkeiCsv, retrievedAt: nikkeiMeta.retrievedAt },
 }
 
@@ -37,6 +44,21 @@ export interface SeriesMeta {
 }
 
 export const SERIES: SeriesMeta[] = [
+  {
+    id: 'NASDAQCOM',
+    label: 'NASDAQ Composite Index',
+    country: 'United States',
+    kind: 'equity',
+    unit: 'Index (price level, Feb 5, 1971 = 100)',
+    frequency: 'daily',
+    priceBasis: 'Daily close, price index (not total return)',
+    sourceName: 'Nasdaq, Inc., retrieved from FRED, Federal Reserve Bank of St. Louis',
+    sourceUrl: 'https://fred.stlouisfed.org/series/NASDAQCOM',
+    sourceIdentifier: 'FRED:NASDAQCOM',
+    csvUrl: 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM',
+    licenseNote:
+      '© Nasdaq, Inc. FRED tag "Copyrighted: pre-approval required": without Nasdaq\'s permission, use is limited to non-commercial educational or personal use. Shown here for a non-commercial research/assessment demo only; no download is offered. Any other use requires a license from Nasdaq.',
+  },
   {
     id: 'NIKKEI225',
     label: 'Nikkei Stock Average (Nikkei 225)',

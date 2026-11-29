@@ -64,16 +64,20 @@ All research numbers are computed on the worker; the browser only renders the JS
 
 | Series | Source | Coverage (checked 2026-11-28) | License |
 |---|---|---|---|
+| NASDAQ Composite (NASDAQCOM) — default | Nasdaq, Inc. via FRED, https://fred.stlouisfed.org/series/NASDAQCOM | 1971-02-05 → 2026-11-27 daily close, 14,072 values (487 blank rows dropped) | FRED tag "Copyrighted: pre-approval required": without Nasdaq permission only non-commercial educational or personal use. Used for this non-commercial assessment demo by the applicant's decision; no download offered |
 | Nikkei 225 (NIKKEI225) | Nikkei Inc. via FRED, https://fred.stlouisfed.org/series/NIKKEI225 | 1949-05-16 → 2026-11-27 daily close, 19,248 values (982 blank rows dropped) | FRED tag "Copyrighted: citation required" — displayed with attribution |
 
-- Data is fetched at runtime from `https://fred.stlouisfed.org/graph/fredgraph.csv?id=NIKKEI225`; **no price data is stored in Git**.
-- **Rejected:** NASDAQ Composite, NASDAQ-100, S&P 500 and DJIA on FRED are tagged "Copyrighted: pre-approval required", so they are not used. The US indices in the proposal are therefore *not available* in this build.
+- Data is a dated snapshot downloaded at build time by `scripts/fetch-data.mjs` (FRED answers Cloudflare Workers with HTTP 520) and bundled into the worker only; **no price data is stored in Git** and no CSV is served publicly.
+- **Not used:** NASDAQ-100, S&P 500 and DJIA (FRED: pre-approval required; SP500/DJIA also only 10 years on FRED). Kenneth French data library (US market since 1926): its terms forbid reproduction without permission.
+- **Licensing decision:** NASDAQCOM is shown under FRED's non-commercial educational/personal-use allowance. Any commercial use, or any doubt about this use, requires a Nasdaq license.
 - **Events** (`src/data/events.ts`): 12 Federal Reserve and Bank of Japan announcements, each checked against its official URL (title/date/decision text) on 2026-11-28.
 
 ## Limitations
 
-- One index only (Nikkei 225). China/Korea/US indices, macro overlays, event returns and AI summary are not implemented.
-- Peak-to-recovery detection merges nested bear markets: the Nikkei 1989-12-29 peak is one episode until its 2024-02-22 recovery, so 2000 and 2008 are inside it rather than separate episodes.
+- Two indices (NASDAQ Composite, Nikkei 225). S&P 500, SOX, China/Korea indices, macro overlays, event returns and AI summary are not implemented.
+- Peak-to-recovery detection merges nested bear markets: NASDAQ's 2000-03-10 peak is one episode until 2015-04-23, so 2008 is inside it; the Nikkei 1989-12-29 peak runs until 2024-02-22, so 2000 and 2008 are inside it.
+- As of 2026-11-27, NASDAQ has no confirmed 2026 bear market: the latest peak (2026-10-06) is 12.6% above the last close, shown as an unconfirmed pullback.
+- Co-movement between markets is shown, not claimed as causation ("global markets follow the US" is a hypothesis, not something this app proves).
 - Price index, not total return; FRED values can be revised; no vintage data.
 - The similarity score is an uncalibrated heuristic.
 - The worker fetches FRED on demand (cached 6 h per isolate); if FRED is unreachable the API returns 502 with a clear message.

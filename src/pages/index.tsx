@@ -34,7 +34,7 @@ export default function Landing() {
           Compare market downturns with real data
         </h1>
         <p className="mb-8 max-w-md text-muted-foreground">
-          BubbleWatch detects drawdown episodes in the Nikkei 225 from daily closes (FRED), aligns them by trading sessions from the peak, measures severity and rallies, and ranks historically similar episodes. Research only — no forecasts.
+          BubbleWatch detects drawdown episodes in the NASDAQ Composite and Nikkei 225 from daily closes (FRED), aligns them by trading sessions from the peak, measures severity and rallies, and ranks historically similar episodes. Research only — no forecasts.
         </p>
         <Link
           to="/home"
