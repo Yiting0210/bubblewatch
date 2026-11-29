@@ -25,7 +25,7 @@ cd app
 npm install
 npx deepspace auth login        # browser OAuth (GitHub/Google)
 npx deepspace dev start         # local worker + Vite
-npm run fetch-data              # download FRED snapshots into data/ (tests and dev need them; build does it automatically)
+npm run fetch-data              # REQUIRED once per clone: download FRED snapshots into data/ (the build does not)
 npm run test:analytics          # analytics + API unit tests (npx vitest run = all)
 npx tsc --noEmit                # typecheck
 npm run build                   # production build
@@ -80,7 +80,14 @@ All research numbers are computed on the worker; the browser only renders the JS
 | S&P 500 (SP500) | S&P Dow Jones Indices via FRED, https://fred.stlouisfed.org/series/SP500 | 2016-11-28 → 2026-11-25 only (FRED keeps ~10 years), 2,513 values | Same "pre-approval required" tag and non-commercial allowance as NASDAQCOM |
 | Nikkei 225 (NIKKEI225) | Nikkei Inc. via FRED, https://fred.stlouisfed.org/series/NIKKEI225 | 1949-05-16 → 2026-11-27 daily close, 19,248 values (982 blank rows dropped) | FRED tag "Copyrighted: citation required" — displayed with attribution |
 
-- Data is a dated snapshot downloaded at build time by `scripts/fetch-data.mjs` (FRED answers Cloudflare Workers with HTTP 520) and bundled into the worker only; **no price data is stored in Git** and no CSV is served publicly.
+- Data is a dated snapshot downloaded by `scripts/fetch-data.mjs` (FRED answers Cloudflare Workers with HTTP 520) and bundled into the worker only; **no price data is stored in Git** and no CSV is served publicly.
+
+### Data snapshot and update strategy
+
+- `npm run fetch-data` downloads the CSVs into `data/` (gitignored) and rewrites **`src/data/snapshot.json`** (committed): retrieval time, rows, first/last date and SHA-256 per series. The build and deploy **do not** download data, so analytics only change when the data is refreshed on purpose.
+- `src/data/snapshot.test.ts` fails if `data/` differs from `snapshot.json`; the worker refuses to start without data, so a deploy from a clone that skipped `fetch-data` is not confirmed instead of going live with 502s.
+- To refresh: `npm run fetch-data` → `npx vitest run` (golden values may change; review the diff) → commit `snapshot.json` → deploy. `npm run fetch-data -- --manifest-only` rebuilds the manifest from existing files without downloading.
+- The UI shows each response's snapshot retrieval time; AI report caches are keyed by the data date, so a refresh never serves an old report.
 - **Not available:** SOX (Philadelphia Semiconductor Index) is not on FRED and no licensed free daily source was found; scraping is out of scope. NASDAQ-100 and DJIA not added. Kenneth French data library (US market since 1926): its terms forbid reproduction without permission.
 - **Licensing decision:** NASDAQCOM is shown under FRED's non-commercial educational/personal-use allowance. Any commercial use, or any doubt about this use, requires a Nasdaq license.
 - **Events** (`src/data/events.ts`): 12 Federal Reserve and Bank of Japan announcements, each checked against its official URL (title/date/decision text) on 2026-11-28.

@@ -57,6 +57,11 @@ export function priceSimilarity(
   if (candidate.peakIndex + H > obs.length - 1) {
     return { ...base, horizon: H, eligible: false, reason: `Candidate has fewer than ${H} sessions after peak` }
   }
+  // Review P1 #9: the candidate's compared window (peak..peak+H) must end before the target's
+  // peak, otherwise its path contains the start of the target's own decline.
+  if (candidate.peakIndex + H >= target.peakIndex) {
+    return { ...base, horizon: H, eligible: false, reason: `Candidate window (${H} sessions) overlaps the target episode` }
+  }
   const tp = obs[target.peakIndex].close
   const cp = obs[candidate.peakIndex].close
   let sumAbs = 0

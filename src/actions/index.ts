@@ -18,7 +18,9 @@ import {
   evidenceWindow,
   extractText,
   filterEvidence,
+  metricsForModel,
   nonUserBilled,
+  numbersIn,
   parseBtcUsd,
   REPORT_MODEL,
   SYSTEM_PROMPT,
@@ -63,7 +65,8 @@ export const actions: Record<string, ActionHandler<Env>> = {
     }
 
     // 3. Cache: identical settings reuse a report (no new charge, not counted).
-    const key = JSON.stringify(parsed.data)
+    // Key includes the data date (review P1 #7): a refreshed snapshot never serves an old report.
+    const key = JSON.stringify({ ...parsed.data, dataThrough: analysis.coverage.lastDate })
     const hit = reportCache.get(key)
     if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
       return { success: true, data: { ...(hit.data as object), cached: true } }
@@ -166,7 +169,9 @@ async function generateReport(
   })
   if (!ai.success) return done(passThrough(ai, 'AI synthesis'))
   paidOk = true
-  const report = validateReport(extractText(ai.data), evidence.length)
+  // Percentages in the report must come from the computed metrics or the retrieved sources (review P1 #8).
+  const allowedNumbers = [...numbersIn(metricsForModel(analysis)), ...numbersIn(evidence.map((e) => `${e.title} ${e.snippet}`))]
+  const report = validateReport(extractText(ai.data), evidence.length, allowedNumbers)
   if (!report) return done(fail('The AI response could not be parsed into a report. Try again.', 'invalid_ai_output'))
 
   return done({

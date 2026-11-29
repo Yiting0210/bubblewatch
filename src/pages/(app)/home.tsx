@@ -387,7 +387,7 @@ export default function Dashboard() {
           {/* Chart 70% + similarity 30% */}
           <div className="grid gap-3 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
             <Panel
-              title="Normalized paths · 100 = peak close"
+              title="Normalized paths · selected window · 100 = peak close"
               actions={<span className="tabular-nums text-muted-foreground">T−{result.request.preSessions} … T+{result.request.postSessions}</span>}
               className="min-w-0"
             >

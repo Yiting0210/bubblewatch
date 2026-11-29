@@ -171,6 +171,15 @@ describe('alignment and similarity', () => {
     expect(priceSimilarity(obs, episodes[1], episodes[1], 500).eligible).toBe(false)
     expect(priceSimilarity(obs, episodes[0], episodes[1], 500).eligible).toBe(false)
   })
+  it('a candidate whose window reaches the target peak is excluded (review P1 #9)', () => {
+    // candidate peak 0, target peak 31: H=29 ends at 29 < 31 (ok); H=31 would touch the target peak
+    expect(priceSimilarity(obs, episodes[1], episodes[0], 29).eligible).toBe(true)
+    const longer = series([...leg, 100, ...leg.map((v) => v * 1.2), ...Array.from({ length: 10 }, () => 60)])
+    const [c, t] = detectEpisodes('T', longer).episodes
+    const r = priceSimilarity(longer, t, c, 500)
+    expect(r.eligible).toBe(false)
+    expect(r.reason).toMatch(/overlaps the target/)
+  })
   it('mutating candidate data beyond H leaves the score unchanged', () => {
     const tgt = series([...leg, 100, ...leg.map((v) => v * 1.2), 40, 30, 20])
     const base = detectEpisodes('T', tgt).episodes

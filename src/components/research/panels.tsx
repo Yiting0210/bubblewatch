@@ -31,10 +31,21 @@ export function SimilarityPanel({
   onToggle: (id: string) => void
 }) {
   const eligible = data.similarity.results.filter((s) => s.eligible)
+  // Review P1 #10: with a short horizon or bunched scores the ranking says little; say so instead of rescaling.
+  const scores = eligible.map((s) => s.score!)
+  const spread = scores.length ? Math.max(...scores) - Math.min(...scores) : 0
+  const horizon = eligible[0]?.horizon ?? 0
+  const lowDiscrimination = eligible.length >= 2 && (horizon < 60 || spread < 15)
   const ineligible = data.similarity.results.filter((s) => !s.eligible)
   const w = data.similarity.weights
   return (
     <Panel title="Historical similarity" actions={eligible[0] && <span className="tabular-nums text-muted-foreground">H = {eligible[0].horizon} sessions</span>} className="flex min-h-0 flex-col" bodyClassName="flex min-h-0 flex-1 flex-col">
+      {lowDiscrimination && (
+        <p role="note" data-testid="low-discrimination" className="border-b border-border bg-caution/10 px-3 py-1.5 text-[11px] text-caution">
+          Low discrimination: {horizon < 60 ? `only ${horizon} sessions are compared` : 'scores are close together'} (scores {Math.min(...scores).toFixed(1)}–
+          {Math.max(...scores).toFixed(1)}). Treat the order as weak; compare the components (path, loss, last) instead.
+        </p>
+      )}
       <div data-testid="similarity" className="min-h-0 flex-1 overflow-y-auto">
         {eligible.length === 0 ? (
           <p className="p-3 text-sm text-muted-foreground">
@@ -101,7 +112,7 @@ export function SimilarityPanel({
 
 export function EpisodeMetricsPanel({ data }: { data: AnalysisResponse }) {
   return (
-    <Panel title="Episode metrics" bodyClassName="overflow-x-auto">
+    <Panel title="Episode metrics · full episode (peak → recovery or data end)" bodyClassName="overflow-x-auto">
       <table className="w-full text-xs">
         <thead>
           <tr>
@@ -160,7 +171,7 @@ export function RallyPanel({ data }: { data: AnalysisResponse }) {
   const r = data.request.rallyThreshold
   return (
     <Panel
-      title={`Rallies in target · ≥${r * 100}% threshold`}
+      title={`Rallies in target · full episode · ≥${r * 100}% threshold`}
       actions={<span className="tabular-nums text-muted-foreground">{target.rallySummary.confirmedCount} confirmed</span>}
       bodyClassName="max-h-80 overflow-auto"
     >
