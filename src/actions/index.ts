@@ -107,7 +107,9 @@ export const actions: Record<string, ActionHandler<Env>> = {
     // 7. Anthropic: synthesize metrics + evidence into a structured report.
     const ai = await tools.integration('anthropic/chat-completion', {
       model: REPORT_MODEL,
-      max_tokens: 1200,
+      // Haiku 5.5 spends part of the budget on hidden reasoning; 1200 was exhausted before any
+      // visible output in the first real run (2026-11-28). Only generated tokens are billed.
+      max_tokens: 4000,
       temperature: 0,
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: buildUserMessage(analysis, evidence, btc) }],

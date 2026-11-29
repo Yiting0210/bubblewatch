@@ -44,6 +44,14 @@ export interface EvidenceItem {
   snippet: string
 }
 
+/** Exa titles can carry HTML entities (seen live: "S&amp;P 500"); React would show them literally. */
+export function decodeEntities(s: string): string {
+  return s
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&(quot|#39|apos|lt|gt);/g, (m) => ({ '&quot;': '"', '&#39;': "'", '&apos;': "'", '&lt;': '<', '&gt;': '>' })[m]!)
+    .replace(/&amp;/g, '&')
+}
+
 /** Keep only results with a valid http(s) URL and a published date inside the window. */
 export function filterEvidence(results: unknown, window: { start: string; end: string }, max = 8): EvidenceItem[] {
   if (!Array.isArray(results)) return []
@@ -56,10 +64,10 @@ export function filterEvidence(results: unknown, window: { start: string; end: s
     const hl = Array.isArray(r.highlights) ? r.highlights.filter((h) => typeof h === 'string').join(' … ') : ''
     out.push({
       n: out.length + 1,
-      title: typeof r.title === 'string' && r.title ? r.title.slice(0, 200) : url,
+      title: typeof r.title === 'string' && r.title ? decodeEntities(r.title).slice(0, 200) : url,
       url,
       publishedDate: date,
-      snippet: hl.slice(0, 600),
+      snippet: decodeEntities(hl).slice(0, 600),
     })
     if (out.length >= max) break
   }

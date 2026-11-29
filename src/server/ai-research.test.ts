@@ -25,6 +25,10 @@ describe('filterEvidence respects the cutoff window', () => {
     expect(ev.map((e) => e.title)).toEqual(['In window'])
     expect(ev[0]).toMatchObject({ n: 1, publishedDate: '2026-03-01', snippet: 'Rates rose.' })
   })
+  it('decodes HTML entities in titles (seen in a real Exa response)', () => {
+    const ev = filterEvidence([{ title: 'US STOCKS-S&amp;P 500 &#8212; &quot;peaks&quot;', url: 'https://x.example', publishedDate: '2026-03-01' }], window)
+    expect(ev[0].title).toBe('US STOCKS-S&P 500 — "peaks"')
+  })
   it('non-array input gives no evidence', () => {
     expect(filterEvidence(undefined, window)).toEqual([])
   })
