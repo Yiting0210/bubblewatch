@@ -64,10 +64,9 @@ export async function loadSeries(meta: SeriesMeta): Promise<LoadedSeries> {
   const hit = cache.get(meta.id)
   if (hit && Date.now() - hit.at < TTL_MS) return hit.data
   const res = await fetch(meta.csvUrl, {
-    headers: { Accept: 'text/csv', 'User-Agent': 'BubbleWatch-research/0.1' },
-    cf: { cacheTtl: 21600, cacheEverything: true },
-  } as RequestInit)
-  if (!res.ok) throw new Error(`Source returned HTTP ${res.status}`)
+    headers: { Accept: 'text/csv,text/plain,*/*', 'User-Agent': 'BubbleWatch-research/0.1 (non-commercial)' },
+  })
+  if (!res.ok) throw new Error(`Source returned HTTP ${res.status} ${res.headers.get('server') ?? ''}`)
   const text = await res.text()
   if (!text.startsWith('observation_date,')) throw new Error('Unexpected source format')
   const parsed = parseFredCsv(text)
