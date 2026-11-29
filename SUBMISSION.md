@@ -20,8 +20,8 @@ Verifiable analytics and honest licensing over breadth. NASDAQ and S&P 500 data 
 ## What the coding agent did
 Claude Code read the spec and the DeepSpace skill/docs, then did the following:
 - Scaffolded and registered the app; implemented the analytics, API, UI and schema.
-- Wrote 27 unit tests and a Playwright E2E suite (guest flow plus two-account isolation, including forged WebSocket writes).
-- Deployed four times and fixed three issues found on the live app: the FRED 520 errors, the JSON `maxLength` refusal and a flawed isolation test.
+- Wrote 33 unit/route tests (analytics, API validation, body limit, cache) and a Playwright E2E suite (guest flow plus two-account isolation, including forged WebSocket writes, and sign-out).
+- Deployed iteratively (10+ releases, see `npx deepspace releases`) and fixed issues found on the live app: FRED 520 errors from Workers, the JSON `maxLength` refusal, a flawed isolation test, and the findings of a self-audit (saved studies pinned to their data date, accessibility roles, API body limit and result cache, dead code).
 - Recorded every result in VERIFICATION.md.
 
 ## What I (applicant) personally verified / changed
@@ -31,5 +31,6 @@ _(left blank — to be completed by the applicant)_
 - Three indices; S&P 500 only from 2016 (FRED limit); no SOX, China or Korea indices, macro overlays, event-return analysis or AI summary.
 - Nested bear markets are merged; no vintage-aware macro data; price index, not total return.
 - Data refreshes only when the app is rebuilt and redeployed (`npm run build` fetches a new snapshot).
+- The analyze API has a per-instance result cache, not a true rate limit.
 - The saved `config` JSON has no server-side shape check (the platform's `maxLength` cannot apply to JSON columns); `/api/analyze` re-validates it when restored.
 - `npx deepspace test run` did not work on the development machine; Playwright was run directly.

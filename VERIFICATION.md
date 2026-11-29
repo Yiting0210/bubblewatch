@@ -68,3 +68,15 @@ Files changed: `index.html`, `src/styles.css`, `src/themes.css`, `src/themes.ts`
 Unresolved: none blocking. Wide tables (episode metrics, rallies) scroll inside their panel on narrow screens by design.
 
 Open item: the UI polish brief was truncated inside section 7 (chart improvements); all visible requirements are done, any remaining items await the applicant.
+
+## Update: self-audit fixes 1–10
+
+| # | Fix | Verification |
+|---|---|---|
+| 31 | Saved studies pin `cutoff` to the data date (`home.tsx` `saveConfig`) so a "latest pullback" target still exists after a data refresh | typecheck; live E2E save/restore flow passes |
+| 32 | Removed invalid ARIA roles (`listbox` without options, live-region tooltip) | lint, live E2E |
+| 33 | `/api/analyze` reads the body as a stream capped at 10,000 bytes; per-isolate result cache (200 entries) for analyze and episodes | `src/server/research-routes.test.ts` (chunked oversized body → 413, unknown key → 400, identical requests → identical body); live: 12 KB chunked body → 413 |
+| 34 | Single series list: catalog uses `import.meta.glob` for snapshots; `scripts/fetch-data.mjs` reads ids from `catalog.ts` | fetch script finds NASDAQCOM, SP500, NIKKEI225; build passes; CSV only in `dist/bubblewatch/index.js` |
+| 35 | Deleted dead `pct`, `csvUrl`, `vitest.analytics.config.ts`, `/settings` and `/api-status` pages (+ their scaffold tests) | `npx vitest run` 33 passed; tsc; eslint |
+| 36 | Analytics unchanged after deploy | 7 saved live responses re-fetched: identical except the intentionally removed `csvUrl` field |
+| 37 | Live E2E after deploy | 2 passed |
