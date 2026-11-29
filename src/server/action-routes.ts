@@ -69,7 +69,8 @@ export function registerActionRoutes(app: Hono<AppContext>, resolveAuth: Resolve
   })
 }
 
-function createActionTools(env: Env, userId: string, callerJwt: string): ActionTools {
+/** Exported for regression tests only. */
+export function createActionTools(env: Env, userId: string, callerJwt: string): ActionTools {
   const stub = env.RECORD_ROOMS.get(env.RECORD_ROOMS.idFromName(`app:${env.DEEPSPACE_APP_ID}`))
 
   // The DO returns ActionResult<unknown>; callers below supply the precise
@@ -104,7 +105,17 @@ function createActionTools(env: Env, userId: string, callerJwt: string): ActionT
       }
     }
     const integrationName = target.name
-    const billingMode = lookupOwn(integrations, integrationName)?.billing ?? 'developer'
+    // Fail closed (review 2026-11-29, P0 #2): an unlisted integration is refused instead of
+    // defaulting to developer billing on the owner's token.
+    const config = lookupOwn(integrations, integrationName)
+    if (!config) {
+      return {
+        success: false,
+        code: 'integration_not_configured',
+        error: `Integration ${JSON.stringify(integrationName)} is not enabled for this app.`,
+      }
+    }
+    const billingMode = config.billing
 
     // The api-worker bills the JWT subject: owner for developer mode, caller
     // for user mode. It does not accept a client-supplied billing override.

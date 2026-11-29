@@ -144,6 +144,8 @@ registerResearchRoutes(app)
 // Only copilot owns the collections needed for the in-app chat UI.
 registerAgent(app, {
   tools: buildTools,
+  // Review 2026-11-29 (P0 #3): no local-agent tool routes (unused surface); in-app chat stays off.
+  local: false,
   inApp: schemas.some((schema) => schema.name === AI_CHATS_SCHEMA.name),
 })
 registerPlatformProxyRoutes(app)

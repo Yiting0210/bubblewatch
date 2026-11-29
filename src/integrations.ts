@@ -10,7 +10,11 @@
  * 'developer' integration to let signed-out visitors call it too — the owner
  * then pays for anyone who can reach the app.
  *
- * Integrations not listed here default to 'developer' with sign-in required.
+ * FAIL CLOSED (BubbleWatch review 2026-11-29): integrations NOT listed here are
+ * refused everywhere — the browser proxy (/api/integrations/:name/:endpoint) and
+ * server actions (`tools.integration`). The browser proxy additionally requires
+ * `browser: true`; none is set, because the app makes paid calls only from the
+ * `aiResearchReport` server action (sign-in, daily cap, caller billing).
  *
  * IMPORTANT: any integration backed by per-user connected accounts (Google,
  * Composio) must be 'user' — the api-worker resolves the account from the
@@ -22,7 +26,7 @@
 
 export const integrations: Record<
   string,
-  { billing: 'developer' | 'user'; anonymous?: boolean }
+  { billing: 'developer' | 'user'; anonymous?: boolean; browser?: boolean }
 > = {
   google: { billing: 'user' },
   composio: { billing: 'user' },
