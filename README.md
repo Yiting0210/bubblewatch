@@ -1,10 +1,20 @@
 # BubbleWatch — market cycle research on DeepSpace
 
-BubbleWatch detects drawdown episodes in a real daily equity index, aligns them by trading sessions from their peak, measures severity, duration and rallies, ranks historically similar episodes with a transparent price-only heuristic, and shows source-linked macro events. Signed-in users can save private research configurations.
+**Live app:** https://bubblewatch.app.space/home
+
+BubbleWatch is a full-stack market-cycle research app. It detects bear-market episodes in real daily index data (NASDAQ Composite, S&P 500, Nikkei 225), aligns them by trading sessions from their peak, and measures severity, duration and rallies. It ranks historically similar episodes with a transparent price-only heuristic and shows source-linked Fed/BOJ events. Signed-in users can save private research configurations.
 
 It is a research tool, not a trading platform: no forecasts, no advice.
 
-Project documents (vision, spec, tasks) live one level up: `../PROPOSAL.md`, `../SPEC.md`, `../TASKS.md`, `../CLAUDE.md`. **App root is this `app/` directory.**
+**What you can do**
+- Ask "does the current decline look like 2000, 2008 or 2022?" Pick a target episode, overlay up to 7 historical ones, and read the horizon-matched similarity ranking.
+- Replay history without hindsight: set a cutoff date, and every number is recomputed from data up to that day only.
+- Save, restore, rename and delete studies. Each user sees only their own studies, which the server enforces and the tests check with forged cross-account requests.
+
+**Repository notes**
+- The source of record and deploy pipeline is the DeepSpace cloud repo. This GitHub repository is a review copy of the same history.
+- Vision, spec and task documents: [`docs/`](docs/). Test evidence: [`VERIFICATION.md`](VERIFICATION.md). Submission summary: [`SUBMISSION.md`](SUBMISSION.md).
+- No price data is committed. `npm run fetch-data` downloads dated FRED snapshots (see *Data sources and licensing* below).
 
 ## Quick start
 
