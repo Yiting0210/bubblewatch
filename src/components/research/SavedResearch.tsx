@@ -100,7 +100,7 @@ function SavedList({ current, onLoad }: { current: AnalysisParams | null; onLoad
       {status === 'ready' && records.length === 0 && <p className="text-muted-foreground">No saved research yet.</p>}
       <ul className="divide-y divide-border">
         {records.map((r) => (
-          <li key={r.recordId} className="flex flex-wrap items-center gap-2 py-2" data-testid="saved-research-item">
+          <li key={r.recordId} className="flex flex-wrap items-center gap-2 py-2" data-testid="saved-research-item" data-record-id={r.recordId}>
             {editing === r.recordId ? (
               <form
                 className="flex flex-1 gap-2"
