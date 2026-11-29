@@ -93,7 +93,7 @@ Paid calls approved by the applicant on 2026-11-28 (budget: under $0.15 total).
 | 41 | Anthropic response shape (paid, CLI) | `integrations invoke anthropic/chat-completion` (claude-haiku-5-5, 20 tokens) | `content[].text`; `costUsd` 0.0000074 |
 | 42 | Insufficient credits (live, test account) | `tests/ai-credits.spec.ts` | alert "Your DeepSpace credits are not enough for this report…" with dashboard link; 1 passed |
 | 43 | Existing features unchanged | saved `/api/analyze` responses; live E2E | 4/4 identical; 2 passed; 41 unit tests pass |
-| 44 | Full report, latest data + historical cutoff (paid, applicant account) | **NOT RUN** — applicant chose no further paid calls (2026-11-28) | **Unverified end to end** (see below) |
+| 44 | Full report, latest data + historical cutoff (paid, applicant account) | Approved by applicant ("批准", 2026-11-28); applicant signed in on the live site; reports generated from the deployed app | **Real, passed** — see "Real end-to-end AI runs" below |
 
 ### AI research: what is real vs mocked (2026-11-28)
 
@@ -109,4 +109,16 @@ No paid call was made after the applicant's instruction. Owner usage before and 
 | `tests/ai-credits.spec.ts` "renders a report from a mocked action response" (live site) | **Mocked** action response in the browser | Report, citations, skipped-BTC note and dropped-citation note render |
 | `src/server/ai-research.test.ts` (7 tests) | Pure functions | Billing guard, evidence filter, citation validation, parsers |
 
-**Unverified:** a real `exa/search` call (whether the provider accepts our date filters and `contents.highlights`; real result quality), and a real full report through the deployed action (all three calls together, real latency and cost). The 500 free-tier credits (about US$5) would cover this; running it is the applicant's decision.
+~~Unverified: a real `exa/search` call and a real full report.~~ Both were later verified with the applicant's approval — see below.
+
+### Real end-to-end AI runs (2026-11-29 UTC, applicant account, free-tier credits)
+
+| # | Run | Result |
+|---|---|---|
+| 45 | `exa/search` via CLI with the app's exact body (NASDAQ 2026-10-06 window 2026-04-09 → 2026-11-27, `contents.highlights`) | 10 results, all dated inside the window, each with a highlight; provider `costUsd` 0.007 |
+| 46 | First real report (latest data) | **Failed, correctly handled**: Anthropic returned "The entire completion budget (max_tokens: 1200) was consumed by reasoning tokens before any visible output was produced." UI showed the error + Retry, no fabricated report. Fix: `max_tokens` 4000 (deployed) |
+| 47 | Real report, latest data (NASDAQ pullback from 2026-10-06, no cutoff) | Passed. Coinbase BTC `current` $59,356.48 labelled "not historical"; 8 Exa sources, all citations within [1–8]; numbers match the deterministic analysis (−18.05% low on 2026-11-20, −12.57% at 2026-11-27, 33 sessions to low; comparisons −36.4%/570 and −24.32%/131 sessions). HTML entity in a title (`S&amp;P`) seen in #45 now decoded |
+| 48 | Real report, historical cutoff 2022-10-31 (NASDAQ peak 2021-11-19) | Passed. Coinbase **not called** (`skipped`, reason shown); window 2021-05-23 → 2022-10-31; all 8 sources dated 2021-11-17…2021-11-19 (Reuters, Federal Reserve, WSJ, …); report uses only cutoff data (−35.72% low 2022-10-14, −31.57% at cutoff, open) |
+| 49 | Total spend (`npx deepspace app usage --json`) | US$0.0687 (6.91 credits; 493.09 of 500 left): exa 6 calls $0.0546, anthropic 6 $0.0076, coinbase 5 $0.0065. Includes the 2 CLI checks, the failed run, the 2 reports above, and 2 further runs that the agent did not start (probably clicks in the signed-in browser pane, e.g. Retry) |
+
+Findings from real runs, still open: evidence clusters on the peak date because the query text names the peak date ([issue #3](https://github.com/Yiting0210/bubblewatch/issues/3)); duplicate verified events in the model input (fixed: deduplicated by id, unit test, deployed, not re-run with a paid call).
