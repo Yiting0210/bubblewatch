@@ -80,3 +80,17 @@ Open item: the UI polish brief was truncated inside section 7 (chart improvement
 | 35 | Deleted dead `pct`, `csvUrl`, `vitest.analytics.config.ts`, `/settings` and `/api-status` pages (+ their scaffold tests) | `npx vitest run` 33 passed; tsc; eslint |
 | 36 | Analytics unchanged after deploy | 7 saved live responses re-fetched: identical except the intentionally removed `csvUrl` field |
 | 37 | Live E2E after deploy | 2 passed |
+
+## Update: AI research report (Coinbase + Exa + Anthropic, user-billed)
+
+Paid calls approved by the applicant on 2026-11-28 (budget: under $0.15 total).
+
+| # | Check | Method | Result |
+|---|---|---|---|
+| 38 | Billing config | `src/integrations.ts`; unit test `ai-research.test.ts` | coinbase/exa/anthropic = `'user'`; action refuses (`billing_misconfigured`) otherwise — the scaffold `tools.integration` would otherwise default unlisted integrations to developer billing |
+| 39 | Auth gate (live) | `curl` POST `/api/actions/aiResearchReport` without / with fake token | 401 / 401 |
+| 40 | Coinbase response shape (paid, CLI, owner account) | `integrations invoke coinbase/crypto-price {"symbol":"BTC"} --yes` | `{"amount":"59282.885","base":"BTC","currency":"USD"}`; `parseBtcUsd` reads `amount` |
+| 41 | Anthropic response shape (paid, CLI) | `integrations invoke anthropic/chat-completion` (claude-haiku-5-5, 20 tokens) | `content[].text`; `costUsd` 0.0000074 |
+| 42 | Insufficient credits (live, test account) | `tests/ai-credits.spec.ts` | alert "Your DeepSpace credits are not enough for this report…" with dashboard link; 1 passed |
+| 43 | Existing features unchanged | saved `/api/analyze` responses; live E2E | 4/4 identical; 2 passed; 41 unit tests pass |
+| 44 | Full report, latest data + historical cutoff (paid, applicant account) | **PENDING** — needs the applicant's own sign-in in a browser | — |
