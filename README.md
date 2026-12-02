@@ -24,6 +24,7 @@ It is a research tool, not a trading platform: no forecasts, no advice.
 | [`VERIFICATION.md`](VERIFICATION.md) | Every test, check and deploy with its exact command and result |
 | [`CLAUDE.md`](CLAUDE.md) | Engineering rules for the AI coding agent that built this app |
 | [`docs/requirements/`](docs/requirements/) | The original brief: [`PROPOSAL.md`](docs/requirements/PROPOSAL.md) (vision), [`SPEC.md`](docs/requirements/SPEC.md) (requirements), [`TASKS.md`](docs/requirements/TASKS.md) (checklist with evidence) |
+| [`research/`](research/README.md) | Python statistical research on the same data: survival analysis of recovery times, walk-forward validation of the similarity score, event study of Fed/BOJ announcements ([notebook](research/research.ipynb)) |
 | [`docs/ANALYTICS_PLAN.md`](docs/ANALYTICS_PLAN.md) | Plan for the next analytics features (in progress, issue #4) |
 | [`docs/history/`](docs/history/) | Completed work, kept as a record: [`REVIEW-2026-11-29.md`](docs/history/REVIEW-2026-11-29.md) (security and code-quality review; all findings fixed or deferred) and [`INTEGRATIONS_AUDIT.md`](docs/history/INTEGRATIONS_AUDIT.md) (research before adding the AI integrations) |
 
@@ -53,7 +54,7 @@ src/analytics/        pure, deterministic functions (no platform imports) + unit
   compare.ts          normalization/alignment, price similarity
 src/data/
   catalog.ts          series metadata + FRED fetch adapter (cached in the worker isolate)
-  events.ts           curated, source-verified macro events
+  events.json         curated, source-verified macro events (shared with research/; types in events.ts)
 src/server/
   analysis.ts         zod request validation + analysis composition (unit tested)
   research-routes.ts  Hono routes: GET /api/series, GET /api/episodes, POST /api/analyze
@@ -101,7 +102,7 @@ All research numbers are computed on the worker; the browser only renders the JS
 - The UI shows each response's snapshot retrieval time; AI report caches are keyed by the data date, so a refresh never serves an old report.
 - **Not available:** SOX (Philadelphia Semiconductor Index) is not on FRED and no licensed free daily source was found; scraping is out of scope. NASDAQ-100 and DJIA not added. Kenneth French data library (US market since 1926): its terms forbid reproduction without permission.
 - **Licensing decision:** NASDAQCOM is shown under FRED's non-commercial educational/personal-use allowance. Any commercial use, or any doubt about this use, requires a Nasdaq license.
-- **Events** (`src/data/events.ts`): 12 Federal Reserve and Bank of Japan announcements, each checked against its official URL (title/date/decision text) on 2026-11-28.
+- **Events** (`src/data/events.json`): 12 Federal Reserve and Bank of Japan announcements, each checked against its official URL (title/date/decision text) on 2026-11-28.
 
 ## Limitations
 

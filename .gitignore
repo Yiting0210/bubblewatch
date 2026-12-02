@@ -16,3 +16,8 @@ src/modals.tsx
 
 # Market data snapshots (licensed source data; never commit)
 /data/
+
+# Python research environment
+research/.venv/
+__pycache__/
+.pytest_cache/
